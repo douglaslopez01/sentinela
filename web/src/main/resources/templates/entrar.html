@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabeca('Entrar')}"></head>
+<body class="fundo-entrar">
+<main class="entrar">
+    <form class="cartao" th:action="@{/entrar}" method="post">
+        <img th:src="@{/icone.svg}" alt="" class="logo">
+        <h1>Vagas Monitor</h1>
+        <p class="erro" th:if="${param.erro}">Usuário ou senha incorretos.</p>
+        <p class="erro" th:if="${param.bloqueado}">Muitas tentativas erradas. Tente de novo daqui a 15 minutos.</p>
+        <p class="ok" th:if="${param.saiu}">Você saiu da sua conta.</p>
+        <label>Usuário
+            <input name="username" autocomplete="username" autocapitalize="none" required autofocus>
+        </label>
+        <label>Senha
+            <input type="password" name="password" autocomplete="current-password" required>
+        </label>
+        <label class="linha">
+            <input type="checkbox" name="lembrar"> Manter conectado neste aparelho por 30 dias
+        </label>
+        <button class="botao" type="submit">Entrar</button>
+    </form>
+</main>
+</body>
+</html>

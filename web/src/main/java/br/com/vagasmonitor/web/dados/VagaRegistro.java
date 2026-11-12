@@ -1,0 +1,128 @@
+package br.com.vagasmonitor.web.dados;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Lob;
+import jakarta.persistence.Table;
+
+import br.com.vagasmonitor.core.filtro.DetectorDeVaga;
+import br.com.vagasmonitor.core.modelo.Categoria;
+import br.com.vagasmonitor.core.modelo.Modalidade;
+import br.com.vagasmonitor.core.modelo.Vaga;
+
+/** Uma vaga salva no banco do servidor (mesmos campos do app Android). */
+@Entity
+@Table(name = "vagas", indexes = @Index(name = "idx_categoria", columnList = "categoria"))
+public class VagaRegistro {
+
+    @Id
+    @Column(length = 200)
+    private String id;
+
+    @Column(length = 500)
+    private String titulo;
+    @Column(length = 300)
+    private String empresa;
+    @Column(length = 200)
+    private String local;
+    @Column(length = 20)
+    private String modalidade;
+    @Column(length = 20)
+    private String categoria;
+    @Column(length = 100)
+    private String fonte;
+    @Column(length = 1000)
+    private String url;
+
+    private long publicadaEm;
+    private long encontradaEm;
+    private long vistaNaFonteEm;
+    private boolean nova;
+    private boolean favorita;
+
+    /** Só WhatsApp: mensagem completa ou texto lido do print. */
+    @Lob
+    private String texto;
+    /** Só WhatsApp: nome do arquivo do print na pasta de prints. */
+    @Column(length = 100)
+    private String imagem;
+
+    protected VagaRegistro() { } // usado pelo banco
+
+    public static VagaRegistro de(Vaga v, long agora) {
+        VagaRegistro r = new VagaRegistro();
+        r.id = v.getId();
+        r.titulo = v.getTitulo();
+        r.empresa = v.getEmpresa();
+        r.local = v.getLocal();
+        r.modalidade = v.getModalidade().name();
+        r.categoria = v.getCategoria().name();
+        r.fonte = v.getFonte();
+        r.url = v.getUrl();
+        r.publicadaEm = v.getPublicadaEm();
+        r.encontradaEm = agora;
+        r.vistaNaFonteEm = agora;
+        r.nova = true;
+        return r;
+    }
+
+    public static VagaRegistro doWhatsApp(String id, String origem, String texto, String imagem, long agora) {
+        VagaRegistro r = new VagaRegistro();
+        r.id = id;
+        r.titulo = DetectorDeVaga.titulo(texto);
+        r.empresa = origem;
+        r.local = DetectorDeVaga.citaCorumba(texto) ? "Corumbá - MS" : "";
+        r.modalidade = Modalidade.deTexto(texto).name();
+        r.categoria = Categoria.WHATSAPP.name();
+        r.fonte = imagem == null ? "WhatsApp" : "WhatsApp · print";
+        r.url = "";
+        r.publicadaEm = agora;
+        r.encontradaEm = agora;
+        r.vistaNaFonteEm = agora;
+        r.nova = true;
+        r.texto = texto;
+        r.imagem = imagem;
+        return r;
+    }
+
+    public boolean isWhatsApp() {
+        return Categoria.WHATSAPP.name().equals(categoria);
+    }
+
+    /** "Corumbá - MS · Presencial" para exibir no cartão. */
+    public String getLocalEModalidade() {
+        String tipo = isWhatsApp()
+                ? (imagem != null ? "Print" : "Mensagem")
+                : Modalidade.valueOf(modalidade).getDescricao();
+        return local == null || local.isBlank() ? tipo : local + " · " + tipo;
+    }
+
+    /** Data usada para ordenar e exibir: publicação, ou quando foi encontrada. */
+    public long getData() {
+        return publicadaEm > 0 ? publicadaEm : encontradaEm;
+    }
+
+    public String getId() { return id; }
+    public String getTitulo() { return titulo; }
+    public String getEmpresa() { return empresa; }
+    public String getLocal() { return local; }
+    public String getCategoria() { return categoria; }
+    public String getFonte() { return fonte; }
+    public String getUrl() { return url; }
+
+    /** Só devolve o link se for http(s): impede links perigosos (ex.: "javascript:") na página. */
+    public String getUrlSegura() {
+        return url != null && (url.startsWith("https://") || url.startsWith("http://")) ? url : null;
+    }
+    public long getEncontradaEm() { return encontradaEm; }
+    public boolean isNova() { return nova; }
+    public boolean isFavorita() { return favorita; }
+    public String getTexto() { return texto; }
+    public String getImagem() { return imagem; }
+
+    void setFavorita(boolean favorita) { this.favorita = favorita; }
+    void setNova(boolean nova) { this.nova = nova; }
+    void setVistaNaFonteEm(long quando) { this.vistaNaFonteEm = quando; }
+}

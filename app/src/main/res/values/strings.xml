@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vagas Monitor</string>
+
+    <!-- Abas -->
+    <string name="aba_corumba">Corumbá-MS</string>
+    <string name="aba_dev">Dev Remoto</string>
+    <string name="aba_favoritas">Favoritas</string>
+    <string name="aba_sites">Mais sites</string>
+
+    <!-- Barra superior e menu -->
+    <string name="nunca_atualizado">Buscando vagas pela primeira vez…</string>
+    <string name="atualizado_em">Atualizado em %1$s</string>
+    <string name="menu_atualizar">Atualizar agora</string>
+    <string name="menu_marcar_vistas">Marcar todas como vistas</string>
+    <string name="menu_frequencia">Frequência da busca</string>
+    <string name="menu_notificacoes">Ligar/desligar notificações</string>
+    <string name="menu_status">Status das fontes</string>
+
+    <!-- Lista -->
+    <string name="selo_nova">NOVA</string>
+    <string name="favoritar">Favoritar vaga</string>
+    <string name="desfavoritar">Remover dos favoritos</string>
+    <string name="local_e_modalidade">%1$s · %2$s</string>
+    <string name="fonte_e_data">%1$s · %2$s</string>
+    <string name="vazio_vagas">Nenhuma vaga por aqui ainda.\nPuxe a lista para baixo para buscar agora.</string>
+    <string name="vazio_favoritas">Toque na ★ de uma vaga para guardá-la aqui.</string>
+    <string name="data_hoje">hoje</string>
+    <string name="data_ontem">ontem</string>
+    <plurals name="data_ha_dias">
+        <item quantity="one">há %d dia</item>
+        <item quantity="other">há %d dias</item>
+    </plurals>
+    <string name="erro_sem_navegador">Nenhum navegador encontrado para abrir o link.</string>
+
+    <!-- Mais sites -->
+    <string name="sites_explicacao">Estes sites não permitem leitura automática (como Glassdoor e Indeed). Toque para abrir a busca já pronta no navegador.</string>
+
+    <!-- Diálogos -->
+    <string name="frequencia_titulo">Buscar vagas automaticamente</string>
+    <plurals name="a_cada_horas">
+        <item quantity="one">A cada %d hora</item>
+        <item quantity="other">A cada %d horas</item>
+    </plurals>
+    <string name="notificacoes_ligadas">Notificações ligadas: você será avisado quando surgirem vagas novas.</string>
+    <string name="notificacoes_desligadas">Notificações desligadas. As vagas continuam aparecendo no app.</string>
+    <string name="status_titulo">Status</string>
+    <string name="status_mensagem">Busca automática: %1$s\nNotificações: %2$s\n\nÚltima busca:\n%3$s</string>
+    <string name="status_sem_erros">Todas as fontes responderam normalmente.</string>
+    <string name="sim">ligadas</string>
+    <string name="nao">desligadas</string>
+
+    <!-- Notificação -->
+    <string name="canal_notificacao">Vagas novas</string>
+    <string name="canal_notificacao_descricao">Avisa quando aparecem vagas novas em Corumbá, para dev júnior remoto ou nos grupos do WhatsApp.</string>
+    <plurals name="notificacao_titulo">
+        <item quantity="one">%d vaga nova encontrada</item>
+        <item quantity="other">%d vagas novas encontradas</item>
+    </plurals>
+    <string name="notificacao_resumo">Corumbá: %1$d · Dev remoto: %2$d</string>
+    <string name="notificacao_mais">e mais %d…</string>
+    <string name="notificacao_buscando">Buscando vagas…</string>
+    <string name="notificacao_whatsapp_resumo">Postada em %1$s</string>
+
+    <!-- WhatsApp -->
+    <string name="aba_whatsapp">WhatsApp</string>
+    <string name="menu_whatsapp">Grupos do WhatsApp</string>
+    <string name="vazio_whatsapp">Nenhuma vaga dos grupos ainda.\n\nMenu ⋮ → Grupos do WhatsApp para escolher os grupos.\n\nOu, em qualquer print de vaga, toque em Compartilhar → Vagas Monitor.</string>
+    <string name="whatsapp_print">Print</string>
+    <string name="whatsapp_mensagem">Mensagem</string>
+    <string name="whatsapp_origem">%1$s · %2$s</string>
+    <string name="whatsapp_nao_instalado">WhatsApp não encontrado neste aparelho.</string>
+    <string name="abrir_whatsapp">Abrir WhatsApp</string>
+    <string name="fechar">Fechar</string>
+    <string name="print_da_vaga">Print da vaga</string>
+    <string name="salvar">Salvar</string>
+    <string name="depois">Depois</string>
+    <string name="grupos_explicacao">Digite o nome do grupo exatamente como aparece no WhatsApp. Para mais de um grupo, separe por vírgula.\n\nO app lê só as notificações desses grupos, no próprio celular. O grupo não pode estar silenciado.</string>
+    <string name="grupos_dica">Ex.: Vagas Corumbá, Empregos MS</string>
+    <string name="acesso_notificacoes_titulo">Falta 1 permissão</string>
+    <string name="acesso_notificacoes_explicacao">Para ler as mensagens dos grupos, ligue o Vagas Monitor em \"Acesso a notificações\".\n\nSe o Android disser \"Configuração restrita\" (acontece com apps instalados por APK no Android 13+), toque em \"Liberar configuração restrita\", depois em ⋮ → \"Permitir configurações restritas\" e tente de novo.\n\nPara os prints: deixe ligado o download automático de fotos e a \"Visibilidade de mídia\" do grupo.</string>
+    <string name="abrir_configuracoes">Abrir configurações</string>
+    <string name="config_restrita">Liberar configuração restrita</string>
+    <string name="status_whatsapp">WhatsApp\nGrupos: %1$s\nAcesso a notificações: %2$s\nAcesso às fotos: %3$s</string>
+    <string name="nenhum">nenhum</string>
+    <string name="liberado">liberado</string>
+    <string name="bloqueado">não liberado</string>
+    <string name="leitor_rotulo">Vagas Monitor – grupos do WhatsApp</string>
+
+    <!-- Compartilhar → Vagas Monitor -->
+    <string name="importar_rotulo">Salvar vaga</string>
+    <string name="importar_lendo">Lendo a vaga…</string>
+    <string name="importar_nada">Nada para importar.</string>
+    <string name="importar_ja_existia">Essa vaga já estava salva.</string>
+    <string name="importar_falhou">Não foi possível ler %1$d imagem(ns).</string>
+    <plurals name="importar_salvas">
+        <item quantity="one">Vaga salva na aba WhatsApp</item>
+        <item quantity="other">%d vagas salvas na aba WhatsApp</item>
+    </plurals>
+</resources>

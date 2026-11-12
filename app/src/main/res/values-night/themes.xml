@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modo escuro: barra continua azul, destaques em azul claro para ter contraste -->
+    <style name="Theme.VagasMonitor" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/azul_claro</item>
+        <item name="colorOnPrimary">#0B1F3A</item>
+        <item name="colorSecondary">@color/azul_claro</item>
+    </style>
+
+    <style name="ThemeOverlay.VagasMonitor.Barra" parent="ThemeOverlay.Material3.ActionBar">
+        <item name="colorControlNormal">#0B1F3A</item>
+    </style>
+</resources>

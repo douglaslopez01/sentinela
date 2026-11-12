@@ -1,0 +1,155 @@
+package br.com.vagasmonitor.web.tela;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import br.com.vagasmonitor.core.config.SiteExterno;
+import br.com.vagasmonitor.core.config.SitesExternos;
+import br.com.vagasmonitor.core.modelo.Categoria;
+import br.com.vagasmonitor.web.config.PropriedadesVagas;
+import br.com.vagasmonitor.web.dados.VagaRegistro;
+import br.com.vagasmonitor.web.dados.VagaServico;
+import br.com.vagasmonitor.web.monitor.MonitorAgendado;
+import br.com.vagasmonitor.web.whatsapp.ImportacaoWhatsApp;
+import br.com.vagasmonitor.web.whatsapp.LeitorOcr;
+
+/** Todas as páginas do site. Cada método = um endereço. */
+@Controller
+public class PaginasController {
+
+    private final VagaServico vagas;
+    private final MonitorAgendado monitor;
+    private final ImportacaoWhatsApp whatsapp;
+    private final LeitorOcr ocr;
+    private final PropriedadesVagas props;
+
+    public PaginasController(VagaServico vagas, MonitorAgendado monitor, ImportacaoWhatsApp whatsapp,
+                             LeitorOcr ocr, PropriedadesVagas props) {
+        this.vagas = vagas;
+        this.monitor = monitor;
+        this.whatsapp = whatsapp;
+        this.ocr = ocr;
+        this.props = props;
+    }
+
+    @GetMapping("/entrar")
+    public String entrar() {
+        return "entrar";
+    }
+
+    @GetMapping("/")
+    public String inicio() {
+        return "redirect:/vagas/corumba";
+    }
+
+    @GetMapping("/vagas/{caminho}")
+    public String vagas(@PathVariable String caminho, Model model) {
+        Aba aba = Aba.pelo(caminho).orElse(Aba.CORUMBA);
+        List<VagaRegistro> lista = aba == Aba.FAVORITAS ? vagas.favoritas() : vagas.listar(aba.getCategoria());
+        // A lista já foi lida com o selo "NOVA"; a partir da próxima visita elas aparecem como vistas.
+        if (aba.getCategoria() != null) {
+            vagas.marcarCategoriaVista(aba.getCategoria());
+        }
+        model.addAttribute("aba", aba);
+        model.addAttribute("vagas", lista);
+        return "vagas";
+    }
+
+    @PostMapping("/favorita")
+    public String favorita(@RequestParam String id, @RequestParam(defaultValue = "corumba") String voltar) {
+        vagas.alternarFavorita(id);
+        return "redirect:/vagas/" + Aba.pelo(voltar).orElse(Aba.CORUMBA).getCaminho();
+    }
+
+    @PostMapping("/buscar")
+    public String buscar(RedirectAttributes flash) {
+        monitor.buscarEmSegundoPlano();
+        flash.addFlashAttribute("mensagem", "Busca iniciada. Pode levar alguns minutos; a página se atualiza sozinha.");
+        return "redirect:/vagas/corumba";
+    }
+
+    // ----- WhatsApp -----
+
+    @PostMapping("/whatsapp/print")
+    public String enviarPrint(@RequestParam("arquivo") MultipartFile arquivo,
+                              @RequestParam(defaultValue = "") String origem,
+                              RedirectAttributes flash) throws IOException {
+        flash.addFlashAttribute("mensagem", whatsapp.importarPrint(arquivo, origem).getMensagem());
+        return "redirect:/vagas/whatsapp";
+    }
+
+    @PostMapping("/whatsapp/texto")
+    public String enviarTexto(@RequestParam(defaultValue = "") String texto,
+                              @RequestParam(defaultValue = "") String origem,
+                              RedirectAttributes flash) {
+        flash.addFlashAttribute("mensagem", whatsapp.importarTexto(texto, origem).getMensagem());
+        return "redirect:/vagas/whatsapp";
+    }
+
+    @PostMapping("/whatsapp/apagar")
+    public String apagarWhatsApp(RedirectAttributes flash) {
+        int apagadas = vagas.apagarTudoDoWhatsApp();
+        flash.addFlashAttribute("mensagem", apagadas + " vaga(s) do WhatsApp apagada(s), com os prints.");
+        return "redirect:/vagas/whatsapp";
+    }
+
+    /** Mostra o print de uma vaga do WhatsApp (só para quem está logado). */
+    @GetMapping("/print")
+    public ResponseEntity<byte[]> print(@RequestParam String id) throws IOException {
+        VagaRegistro vaga = vagas.buscar(id).orElse(null);
+        if (vaga == null || vaga.getImagem() == null) {
+            return ResponseEntity.notFound().build();
+        }
+        Path arquivo = vagas.arquivoDoPrint(vaga.getImagem());
+        if (!Files.exists(arquivo)) {
+            return ResponseEntity.notFound().build();
+        }
+        MediaType tipo = vaga.getImagem().endsWith(".png") ? MediaType.IMAGE_PNG
+                : vaga.getImagem().endsWith(".webp") ? MediaType.parseMediaType("image/webp")
+                : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok()
+                .contentType(tipo)
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(7)).cachePrivate())
+                .body(Files.readAllBytes(arquivo));
+    }
+
+    // ----- outras páginas -----
+
+    @GetMapping("/sites")
+    public String sites(Model model) {
+        Map<String, List<SiteExterno>> porCategoria = new LinkedHashMap<>();
+        for (Categoria c : new Categoria[] {Categoria.CORUMBA, Categoria.DEV_REMOTO}) {
+            porCategoria.put(c.getDescricao(),
+                    SitesExternos.todos().stream().filter(s -> s.getCategoria() == c).toList());
+        }
+        model.addAttribute("grupos", porCategoria);
+        return "sites";
+    }
+
+    @GetMapping("/status")
+    public String status(Model model) {
+        model.addAttribute("erros", monitor.getUltimosErros());
+        model.addAttribute("ultimasNovas", monitor.getUltimasNovas());
+        model.addAttribute("intervaloHoras", props.intervaloHoras());
+        model.addAttribute("telegram", props.telegramConfigurado());
+        model.addAttribute("ocr", ocr.disponivel());
+        return "status";
+    }
+}

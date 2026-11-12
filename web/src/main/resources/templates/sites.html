@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabeca('Mais sites')}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('sites')}"></header>
+<main class="conteudo">
+    <p class="explicacao">Estes sites não permitem leitura automática (como Glassdoor e Indeed).
+        Clique para abrir a busca já pronta.</p>
+    <section th:each="grupo : ${grupos}">
+        <h2 class="secao" th:text="${grupo.key}">Categoria</h2>
+        <a class="cartao site" th:each="s : ${grupo.value}" th:href="${s.url}"
+           target="_blank" rel="noopener noreferrer">
+            <strong th:text="${s.nome}">Site</strong>
+            <span th:text="${s.descricao}">Descrição</span>
+        </a>
+    </section>
+</main>
+</body>
+</html>

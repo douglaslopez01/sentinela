@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<!-- Partes repetidas em todas as páginas: <head> e o topo com as abas. -->
+<head th:fragment="cabeca(titulo)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#1F5FAD">
+    <!-- Enquanto a busca roda, a página se recarrega sozinha a cada 20 s -->
+    <meta http-equiv="refresh" content="20" th:if="${buscando}">
+    <title th:text="${titulo} + ' · Vagas Monitor'">Vagas Monitor</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/icone.svg}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<header class="topo" th:fragment="topo(atual)">
+    <div class="barra">
+        <a class="marca" th:href="@{/}">Vagas Monitor</a>
+        <div class="acoes">
+            <form th:action="@{/buscar}" method="post">
+                <button class="botao-claro" type="submit" th:disabled="${buscando}"
+                        th:text="${buscando} ? 'Buscando…' : 'Atualizar'">Atualizar</button>
+            </form>
+            <form th:action="@{/sair}" method="post">
+                <button class="botao-link" type="submit">Sair</button>
+            </form>
+        </div>
+    </div>
+    <p class="subtitulo"
+       th:text="${ultimaBusca != ''} ? 'Atualizado em ' + ${ultimaBusca} : 'Primeira busca em andamento…'">…</p>
+    <nav class="abas">
+        <a th:each="a : ${abas}" th:href="@{/vagas/{c}(c=${a.caminho})}"
+           th:classappend="${a.caminho == atual} ? 'ativa'">
+            <span th:text="${a.titulo}">Aba</span>
+            <span class="selo" th:if="${a.novas > 0}" th:text="${a.novas}">3</span>
+        </a>
+        <a th:href="@{/sites}" th:classappend="${atual == 'sites'} ? 'ativa'">Mais sites</a>
+        <a th:href="@{/status}" th:classappend="${atual == 'status'} ? 'ativa'">Status</a>
+    </nav>
+</header>
+</body>
+</html>

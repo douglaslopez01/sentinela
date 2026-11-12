@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/acao_atualizar"
+        android:icon="@drawable/ic_atualizar"
+        android:title="@string/menu_atualizar"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/acao_marcar_vistas"
+        android:title="@string/menu_marcar_vistas" />
+    <item
+        android:id="@+id/acao_frequencia"
+        android:title="@string/menu_frequencia" />
+    <item
+        android:id="@+id/acao_notificacoes"
+        android:title="@string/menu_notificacoes" />
+    <item
+        android:id="@+id/acao_whatsapp"
+        android:title="@string/menu_whatsapp" />
+    <item
+        android:id="@+id/acao_status"
+        android:title="@string/menu_status" />
+</menu>

@@ -1,0 +1,18 @@
+﻿.gradle/
+.kotlin/
+build/
+*/build/
+# instaladores gerados (publicados em "Releases" no GitHub, não no código)
+instalador/
+*.apk
+*.aab
+local.properties
+.idea/
+*.iml
+# chave de assinatura do instalador: NUNCA publique
+keystore.properties
+keystore/
+# dados locais do site (banco, prints, chave do "lembrar de mim") ao rodar no PC
+/dados/
+/web/dados/
+*.key

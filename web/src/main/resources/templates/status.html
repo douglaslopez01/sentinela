@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{fragmentos :: cabeca('Status')}"></head>
+<body>
+<header th:replace="~{fragmentos :: topo('status')}"></header>
+<main class="conteudo">
+    <section class="cartao">
+        <h2>Busca automática</h2>
+        <dl class="lista-status">
+            <dt>Frequência</dt>
+            <dd th:text="'A cada ' + ${intervaloHoras} + (${intervaloHoras} == 1 ? ' hora' : ' horas')">3 h</dd>
+            <dt>Última busca</dt>
+            <dd th:text="${ultimaBusca != ''} ? ${ultimaBusca} + ' (' + ${ultimasNovas} + ' novas)' : 'ainda não terminou'">—</dd>
+            <dt>Avisos no Telegram</dt>
+            <dd th:text="${telegram} ? 'ligados' : 'desligados (veja o guia para ativar)'">—</dd>
+            <dt>Leitura de prints (OCR)</dt>
+            <dd th:text="${ocr} ? 'funcionando' : 'indisponível: Tesseract não instalado'">—</dd>
+        </dl>
+    </section>
+    <section class="cartao">
+        <h2>Fontes com problema na última busca</h2>
+        <p th:if="${#maps.isEmpty(erros)}">Todas as fontes responderam normalmente.</p>
+        <ul th:unless="${#maps.isEmpty(erros)}">
+            <li th:each="e : ${erros}"><strong th:text="${e.key}">Fonte</strong>: <span th:text="${e.value}">erro</span></li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

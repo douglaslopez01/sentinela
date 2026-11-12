@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VagasMonitor" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/azul</item>
+        <item name="colorOnPrimary">@color/branco</item>
+        <item name="colorSecondary">@color/azul</item>
+    </style>
+
+    <!-- Tela de "Compartilhar → Vagas Monitor": não mostra nada, só um aviso rápido -->
+    <style name="Theme.VagasMonitor.Invisivel" parent="Theme.VagasMonitor">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
+    <!-- Ícones e menu "⋮" brancos sobre a barra azul -->
+    <style name="ThemeOverlay.VagasMonitor.Barra" parent="ThemeOverlay.Material3.Dark.ActionBar">
+        <item name="colorControlNormal">@color/branco</item>
+    </style>
+</resources>

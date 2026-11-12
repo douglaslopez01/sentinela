@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="azul">#1F5FAD</color>
+    <color name="azul_claro">#9DC2F2</color>
+    <color name="branco">#FFFFFF</color>
+    <color name="aba_texto">#CCFFFFFF</color>
+    <color name="selo_fundo">#2E7D32</color>
+    <color name="selo_texto">#FFFFFF</color>
+    <color name="icone_fundo">#1F5FAD</color>
+</resources>
