@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  core: busca as vagas nas fontes (Gupy, Sólides, LinkedIn, GitHub, Remotive), filtra e evita repetidas.
+  Java puro, sem Spring. O mesmo código roda no site e no app Android.
+
+  Atenção: o app Android compila estes arquivos em Java 17, então aqui não use
+  recursos que só existem no Java 21 (ex.: "switch" com padrões de tipo).
+
+  Buscar as vagas e mostrar no terminal (sem site e sem celular):
+    .\mvnw.cmd -q -pl core exec:java
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>br.com.vagasmonitor</groupId>
+        <artifactId>sentinela</artifactId>
+        <version>1.1.2</version>
+    </parent>
+
+    <artifactId>sentinela-core</artifactId>
+    <name>Sentinela - core</name>
+
+    <!-- Mesmas versões usadas no app Android (gradle/libs.versions.toml). -->
+    <dependencies>
+        <dependency>   <!-- requisições HTTP às fontes de vagas -->
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>4.12.0</version>
+        </dependency>
+        <dependency>   <!-- leitura de HTML (LinkedIn); 1.18.3 tinha CVE-2026-75140 e CVE-2026-71497 -->
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.23.2</version>
+        </dependency>
+        <dependency>   <!-- leitura de JSON (Gupy, Sólides, GitHub, Remotive) -->
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.11.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>4.13.2</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>br.com.vagasmonitor.core.cli.MonitorCli</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

@@ -104,6 +104,56 @@ public class VagaRegistro {
         return publicadaEm > 0 ? publicadaEm : encontradaEm;
     }
 
+    // ----- apoio para a tela -----
+
+    /** "presencial", "remoto", "hibrido" ou "outro": usado no filtro e na cor da etiqueta. */
+    public String getModalidadeChave() {
+        if (isWhatsApp()) {
+            return "outro";
+        }
+        return switch (Modalidade.valueOf(modalidade)) {
+            case PRESENCIAL -> "presencial";
+            case REMOTO -> "remoto";
+            case HIBRIDO -> "hibrido";
+            case NAO_INFORMADO -> "outro";
+        };
+    }
+
+    /** Texto da etiqueta de modalidade ("Home office", "Presencial", "Print"...). */
+    public String getModalidadeTexto() {
+        if (isWhatsApp()) {
+            return imagem != null ? "Print" : "Mensagem";
+        }
+        return Modalidade.valueOf(modalidade).getDescricao();
+    }
+
+    /** Iniciais da empresa para o "avatar" do cartão: "LHG Mining" → "LM". */
+    public String getIniciais() {
+        String[] palavras = (empresa == null ? "" : empresa).replaceAll("[^\\p{L}\\p{N} ]", " ").trim().split("\\s+");
+        StringBuilder sb = new StringBuilder();
+        for (String p : palavras) {
+            if (!p.isEmpty() && sb.length() < 2) {
+                sb.append(Character.toUpperCase(p.charAt(0)));
+            }
+        }
+        return sb.length() == 0 ? "?" : sb.toString();
+    }
+
+    /** Cor fixa por empresa (0 a 7): a mesma empresa sempre tem a mesma cor. */
+    public int getCorAvatar() {
+        return Math.floorMod(empresa == null ? 0 : empresa.hashCode(), 8);
+    }
+
+    /** Identificador do cartão na página (para voltar a ele depois de favoritar). */
+    public String getAncora() {
+        return "vaga-" + Integer.toHexString(id.hashCode());
+    }
+
+    /** Texto usado pela busca instantânea: título, empresa, local e fonte. */
+    public String getTextoBusca() {
+        return String.join(" ", titulo, empresa, local == null ? "" : local, fonte);
+    }
+
     public String getId() { return id; }
     public String getTitulo() { return titulo; }
     public String getEmpresa() { return empresa; }

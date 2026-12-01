@@ -17,20 +17,20 @@ param(
 $ErrorActionPreference = "Stop"
 
 if (-not (Test-Path $Chave)) { throw "Chave SSH não encontrada: $Chave" }
-if (-not (Test-Path ".\gradlew.bat")) { throw "Rode este script dentro da pasta VagasMonitor." }
+if (-not (Test-Path ".\mvnw.cmd")) { throw "Rode este script dentro da pasta VagasMonitor." }
 
 # O ssh do Windows recusa chaves que outros usuários conseguem ler: deixa só para você.
 icacls $Chave /inheritance:r /grant:r "$($env:USERNAME):R" | Out-Null
 
 Write-Host "`n==> Compilando o site..." -ForegroundColor Cyan
 if (-not $env:JAVA_HOME) { $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr" }
-.\gradlew.bat :web:bootJar --console=plain -q
+.\mvnw.cmd -q -B package
 if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar." }
 
 Write-Host "`n==> Enviando para o servidor $Ip..." -ForegroundColor Cyan
 $destino = "$($Usuario)@$($Ip)"
 ssh -i $Chave -o StrictHostKeyChecking=accept-new $destino "mkdir -p ~/vagas-monitor-instalacao"
-scp -i $Chave web\build\libs\vagas-monitor-web.jar web\deploy\instalar-servidor.sh "$($destino):~/vagas-monitor-instalacao/"
+scp -i $Chave web\target\vagas-monitor-web.jar web\deploy\instalar-servidor.sh "$($destino):~/vagas-monitor-instalacao/"
 if ($LASTEXITCODE -ne 0) { throw "Falha ao enviar os arquivos." }
 
 Write-Host "`n==> Instalando (na primeira vez ele pede usuário e senha do site)..." -ForegroundColor Cyan

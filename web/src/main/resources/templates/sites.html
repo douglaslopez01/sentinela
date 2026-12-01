@@ -4,15 +4,22 @@
 <body>
 <header th:replace="~{fragmentos :: topo('sites')}"></header>
 <main class="conteudo">
-    <p class="explicacao">Estes sites não permitem leitura automática (como Glassdoor e Indeed).
-        Clique para abrir a busca já pronta.</p>
-    <section th:each="grupo : ${grupos}">
-        <h2 class="secao" th:text="${grupo.key}">Categoria</h2>
-        <a class="cartao site" th:each="s : ${grupo.value}" th:href="${s.url}"
-           target="_blank" rel="noopener noreferrer">
-            <strong th:text="${s.nome}">Site</strong>
-            <span th:text="${s.descricao}">Descrição</span>
-        </a>
+    <div class="titulo-pagina">
+        <h1>Mais sites</h1>
+        <p>Sites que não permitem leitura automática (como Glassdoor e Indeed). Cada link abre a busca já pronta.</p>
+    </div>
+    <section class="grupo-sites" th:each="grupo : ${grupos}">
+        <h2 th:text="${grupo.key}">Categoria</h2>
+        <div class="sites">
+            <a class="site" th:each="s : ${grupo.value}" th:href="${s.url}" target="_blank" rel="noopener noreferrer">
+                <span class="avatar cor-6" aria-hidden="true" th:text="${#strings.substring(s.nome, 0, 1)}">G</span>
+                <div>
+                    <strong th:text="${s.nome}">Site</strong>
+                    <span th:text="${s.descricao}">Descrição</span>
+                </div>
+                <svg th:replace="~{fragmentos :: icone('externo')}"></svg>
+            </a>
+        </div>
     </section>
 </main>
 </body>

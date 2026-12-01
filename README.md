@@ -1,4 +1,4 @@
-# Vagas Monitor
+# Sentinela — monitor de vagas
 
 Sistema em **Java** que monitora vagas de emprego sozinho e avisa quando aparece vaga nova.
 Funciona de duas formas (use uma ou as duas):
@@ -20,18 +20,18 @@ Funciona de duas formas (use uma ou as duas):
 
 ## 📲 Instalar no celular
 
-1. Copie o arquivo **`instalador/VagasMonitor-1.1.1.apk`** para o celular
+1. Copie o arquivo **`instalador/Sentinela-1.1.2.apk`** para o celular
    (cabo USB, Google Drive, WhatsApp "mensagem para mim"…).
 2. No celular, toque no arquivo. O Android vai pedir para **permitir instalar apps
    desta fonte**: permita (só para o app que você usou para abrir o arquivo).
-3. Abra o **Vagas Monitor** e aceite a permissão de **notificações**.
+3. Abra o **Sentinela** e aceite a permissão de **notificações**.
 4. Na primeira abertura ele já busca as vagas (leva até 1 minuto).
 
 Requisitos: Android 8.0 ou superior.
 
 > **Dica:** em alguns celulares (Xiaomi, Samsung, Motorola) a economia de bateria
 > pode atrasar a busca automática. Se as notificações demorarem, vá em
-> *Configurações → Apps → Vagas Monitor → Bateria → Sem restrições*.
+> *Configurações → Apps → Sentinela → Bateria → Sem restrições*.
 
 ### Usando o app
 - **Puxe a lista para baixo** (ou toque em ⟳) para buscar agora.
@@ -55,9 +55,9 @@ o número ser **banido**. Por isso o app usa um recurso oficial do Android: ele 
 1. Menu ⋮ → **Grupos do WhatsApp** → digite o nome do grupo como aparece no WhatsApp
    (vários grupos: separe por vírgula) → **Salvar**.
 2. Permita o **acesso às fotos** quando o app pedir (para ler os prints).
-3. O app abre a tela **Acesso a notificações**: ligue o **Vagas Monitor**.
+3. O app abre a tela **Acesso a notificações**: ligue o **Sentinela**.
    - Se o Android disser **"Configuração restrita"** (comum no Android 13+ em apps
-     instalados por APK): vá em *Configurações → Apps → Vagas Monitor → ⋮ →
+     instalados por APK): vá em *Configurações → Apps → Sentinela → ⋮ →
      Permitir configurações restritas* e tente de novo. No app, o botão
      **"Liberar configuração restrita"** leva direto para essa tela.
 4. No WhatsApp, no grupo:
@@ -80,7 +80,7 @@ Menu ⋮ → **Status das fontes** mostra se as duas permissões estão liberada
 
 ### Modo manual: Compartilhar
 Em qualquer print (galeria ou WhatsApp) ou texto, toque em **Compartilhar → Salvar vaga
-(Vagas Monitor)**. Funciona para prints antigos, outros grupos ou se o automático falhar.
+(Sentinela)**. Funciona para prints antigos, outros grupos ou se o automático falhar.
 
 ### Limitações
 - Só mensagens que chegarem **depois** de configurar.
@@ -180,31 +180,52 @@ web/src/main/java/br/com/vagasmonitor/web/
 web/deploy/    Script de instalação no servidor, publicar.ps1 e GUIA-ORACLE.md
 ```
 
+### Rodar o site no seu PC (sem servidor)
+
+Na Área de Trabalho ficam dois atalhos (para recriar:
+`powershell -ExecutionPolicy Bypass -File windows\criar-atalhos.ps1`):
+
+- **Sentinela**: liga o site escondido em segundo plano e abre `http://localhost:8080`
+  no navegador. No primeiro clique pede usuário e senha (a senha fica criptografada
+  pelo Windows). Se o site já estiver ligado, só abre o navegador.
+- **Parar Sentinela**: desliga o site.
+
+Os dados ficam em `%LOCALAPPDATA%\VagasMonitor` (fora do OneDrive). Para trocar usuário
+ou senha: `powershell -ExecutionPolicy Bypass -File windows\iniciar-vagas-monitor.ps1 -TrocarLogin`.
+O site só funciona enquanto o PC estiver ligado e só abre no próprio PC.
+
 - No site, as vagas do WhatsApp entram **enviando o print** ou **colando o texto**.
   A leitura automática dos grupos só existe no app Android.
 - Testar no PC (abre em http://localhost:8080):
   ```powershell
   $env:VAGAS_USUARIO="teste"; $env:VAGAS_SENHA="uma-senha-local-123"
-  .\gradlew.bat :web:bootRun
+  .\mvnw.cmd -pl web -am spring-boot:run
   ```
 
 ---
 
 ## 🛠️ Compilar
 
-Precisa do **Android Studio** instalado (ele traz o Java e o SDK).
+O projeto usa duas ferramentas de build:
 
-No Android Studio: *File → Open* → pasta `VagasMonitor` → botão ▶ Run.
+- **Maven** para o núcleo (`core`) e o site (`web`), em Java 21: arquivo `pom.xml` na raiz.
+  Não precisa instalar o Maven: o `mvnw.cmd` (Maven Wrapper) baixa a versão certa sozinho.
+- **Gradle** só para o app Android (`app`), porque o Android só compila com ele.
+  O app usa o código do núcleo direto da pasta `core/src/main/java`.
 
-Ou pelo terminal (PowerShell), dentro da pasta do projeto:
+Precisa de um **Java 21** (o Android Studio já traz um). Pelo terminal (PowerShell),
+dentro da pasta do projeto:
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 
-.\gradlew.bat gerarInstalador   # gera instalador\VagasMonitor-1.0.apk
-.\gradlew.bat :core:test        # roda os testes
-.\gradlew.bat :core:monitorar   # busca as vagas e mostra no terminal (sem celular)
+.\mvnw.cmd test                    # roda os testes do núcleo e do site
+.\mvnw.cmd package                 # gera web\target\vagas-monitor-web.jar
+.\mvnw.cmd -q -pl core exec:java   # busca as vagas e mostra no terminal (sem celular)
+.\gradlew.bat gerarInstalador      # gera instalador\Sentinela-1.1.2.apk (app Android)
 ```
+
+No Android Studio: *File → Open* → pasta `VagasMonitor` → botão ▶ Run (app Android).
 
 ### Testar no emulador (sem celular)
 Já existe um emulador criado, chamado **VagasTeste** (Pixel 6, Android 15). No Android Studio ele
@@ -213,7 +234,7 @@ aparece em *Device Manager*. Pelo terminal:
 ```powershell
 $sdk = "$env:LOCALAPPDATA\Android\Sdk"
 & "$sdk\emulator\emulator.exe" -avd VagasTeste                       # liga o emulador
-& "$sdk\platform-tools\adb.exe" install -r instalador\VagasMonitor-1.1.1.apk   # instala/atualiza o app
+& "$sdk\platform-tools\adb.exe" install -r instalador\Sentinela-1.1.2.apk   # instala/atualiza o app
 ```
 
 ### Chave de assinatura

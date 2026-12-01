@@ -11,7 +11,7 @@ val assinatura = Properties().apply {
     if (arquivo.exists()) arquivo.inputStream().use { load(it) }
 }
 
-val versao = "1.1.1"
+val versao = "1.1.2"
 
 android {
     namespace = "br.com.vagasmonitor.app"
@@ -25,7 +25,7 @@ android {
         applicationId = "br.com.vagasmonitor"
         minSdk = 26          // Android 8.0 ou superior
         targetSdk = 36
-        versionCode = 3
+        versionCode = 4
         versionName = versao
     }
 
@@ -57,6 +57,13 @@ android {
         buildConfig = true
     }
 
+    // O núcleo de busca (core) é um módulo Maven; o app compila o mesmo código-fonte junto com ele.
+    sourceSets {
+        getByName("main") {
+            java.srcDir("../core/src/main/java")
+        }
+    }
+
     packaging {
         resources {
             excludes += setOf(
@@ -68,7 +75,10 @@ android {
 }
 
 dependencies {
-    implementation(project(":core"))
+    // Bibliotecas do núcleo (as mesmas versões do core/pom.xml)
+    implementation(libs.okhttp)
+    implementation(libs.jsoup)
+    implementation(libs.gson)
 
     implementation(libs.appcompat)
     implementation(libs.material)
@@ -85,7 +95,7 @@ dependencies {
     implementation(libs.mlkit.text)   // lê o texto dos prints (OCR, roda offline no celular)
 }
 
-// Gera o instalador em  instalador/VagasMonitor-<versão>.apk
+// Gera o instalador em  instalador/Sentinela-<versão>.apk
 //   gradlew gerarInstalador
 tasks.register<Copy>("gerarInstalador") {
     group = "vagas"
@@ -94,5 +104,5 @@ tasks.register<Copy>("gerarInstalador") {
     from(layout.buildDirectory.dir("outputs/apk/release"))
     include("*.apk")
     into(rootProject.layout.projectDirectory.dir("instalador"))
-    rename { "VagasMonitor-$versao.apk" }
+    rename { "Sentinela-$versao.apk" }
 }

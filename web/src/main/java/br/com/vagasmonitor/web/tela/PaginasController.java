@@ -51,7 +51,7 @@ public class PaginasController {
 
     @GetMapping("/entrar")
     public String entrar() {
-        return "entrar";
+        return props.semLogin() ? "redirect:/" : "entrar";
     }
 
     @GetMapping("/")
@@ -69,13 +69,17 @@ public class PaginasController {
         }
         model.addAttribute("aba", aba);
         model.addAttribute("vagas", lista);
+        model.addAttribute("totalNovas", lista.stream().filter(VagaRegistro::isNova).count());
+        model.addAttribute("totalRemotas", lista.stream().filter(v -> "remoto".equals(v.getModalidadeChave())).count());
         return "vagas";
     }
 
     @PostMapping("/favorita")
     public String favorita(@RequestParam String id, @RequestParam(defaultValue = "corumba") String voltar) {
         vagas.alternarFavorita(id);
-        return "redirect:/vagas/" + Aba.pelo(voltar).orElse(Aba.CORUMBA).getCaminho();
+        // Volta para o mesmo cartão, em vez do topo da página.
+        String ancora = vagas.buscar(id).map(v -> "#" + v.getAncora()).orElse("");
+        return "redirect:/vagas/" + Aba.pelo(voltar).orElse(Aba.CORUMBA).getCaminho() + ancora;
     }
 
     @PostMapping("/buscar")

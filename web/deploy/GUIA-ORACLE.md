@@ -1,4 +1,4 @@
-# Colocar o Vagas Monitor no ar na Oracle Cloud (grátis)
+# Colocar o Sentinela no ar na Oracle Cloud (grátis)
 
 Ao final você terá um endereço como **`https://129-146-10-20.sslip.io`** que abre no
 celular ou em qualquer PC, com login e senha, buscando vagas 24 horas por dia.

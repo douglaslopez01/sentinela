@@ -4,29 +4,47 @@
 <body>
 <header th:replace="~{fragmentos :: topo(${aba.caminho})}"></header>
 <main class="conteudo">
-    <p class="aviso" th:if="${mensagem}" th:text="${mensagem}">Mensagem</p>
+    <p class="aviso" th:if="${mensagem}" role="status">
+        <svg th:replace="~{fragmentos :: icone('info')}"></svg>
+        <span th:text="${mensagem}">Mensagem</span>
+    </p>
+
+    <div class="titulo-pagina">
+        <h1 th:text="${aba.titulo}">Corumbá-MS</h1>
+        <p th:if="${aba.caminho == 'corumba'}">Vagas em Corumbá e região, incluindo as mineradoras.</p>
+        <p th:if="${aba.caminho == 'dev'}">Estágio e júnior em desenvolvimento, só home office.</p>
+        <p th:if="${aba.caminho == 'whatsapp'}">Vagas que você trouxe dos grupos, por print ou texto.</p>
+        <p th:if="${aba.caminho == 'favoritas'}">As vagas que você marcou com a estrela.</p>
+    </div>
 
     <!-- Aba WhatsApp: enviar print ou texto de vaga -->
     <section class="painel" th:if="${aba.caminho == 'whatsapp'}">
         <h2>Adicionar vaga do WhatsApp</h2>
-        <form th:action="@{/whatsapp/print}" method="post" enctype="multipart/form-data" class="formulario">
-            <label>Print da vaga (JPG, PNG ou WEBP, até 10 MB)
-                <input type="file" name="arquivo" accept="image/jpeg,image/png,image/webp" required>
-            </label>
-            <label>Grupo (opcional)
-                <input type="text" name="origem" maxlength="80" placeholder="Ex.: Vagas Corumbá">
-            </label>
-            <button class="botao" type="submit">Enviar print</button>
-        </form>
-        <form th:action="@{/whatsapp/texto}" method="post" class="formulario">
-            <label>…ou cole o texto da vaga
-                <textarea name="texto" rows="5" maxlength="20000" required></textarea>
-            </label>
-            <label>Grupo (opcional)
-                <input type="text" name="origem" maxlength="80" placeholder="Ex.: Vagas Corumbá">
-            </label>
-            <button class="botao" type="submit">Salvar texto</button>
-        </form>
+        <p>Mande o print da vaga (o texto é lido automaticamente) ou cole a mensagem.</p>
+        <div class="painel-grade">
+            <form th:action="@{/whatsapp/print}" method="post" enctype="multipart/form-data" class="formulario">
+                <label>Print da vaga (JPG, PNG ou WEBP, até 10 MB)
+                    <input type="file" name="arquivo" accept="image/jpeg,image/png,image/webp" required>
+                </label>
+                <label>Grupo (opcional)
+                    <input type="text" name="origem" maxlength="80" placeholder="Ex.: Vagas Corumbá">
+                </label>
+                <button class="botao" type="submit">
+                    <svg th:replace="~{fragmentos :: icone('enviar')}"></svg> Enviar print
+                </button>
+            </form>
+            <form th:action="@{/whatsapp/texto}" method="post" class="formulario">
+                <label>…ou cole o texto da vaga
+                    <textarea name="texto" rows="4" maxlength="20000" required></textarea>
+                </label>
+                <label>Grupo (opcional)
+                    <input type="text" name="origem" maxlength="80" placeholder="Ex.: Vagas Corumbá">
+                </label>
+                <button class="botao" type="submit">
+                    <svg th:replace="~{fragmentos :: icone('mensagem')}"></svg> Salvar texto
+                </button>
+            </form>
+        </div>
         <details class="perigo">
             <summary>Apagar todas as vagas do WhatsApp</summary>
             <p>Apaga as vagas desta aba e os prints guardados, inclusive as favoritas. Não dá para desfazer.</p>
@@ -36,34 +54,103 @@
         </details>
     </section>
 
-    <p class="vazio" th:if="${#lists.isEmpty(vagas)}" th:text="${aba.mensagemVazia}">Nada aqui.</p>
+    <div class="vazio" th:if="${#lists.isEmpty(vagas)}">
+        <svg th:replace="~{fragmentos :: icone('vazio')}"></svg>
+        <p th:text="${aba.mensagemVazia}">Nada aqui.</p>
+    </div>
 
-    <article class="cartao vaga" th:each="v : ${vagas}">
-        <div class="vaga-topo">
-            <span class="selo-nova" th:if="${v.nova}">NOVA</span>
-            <form th:action="@{/favorita}" method="post" class="form-estrela">
-                <input type="hidden" name="id" th:value="${v.id}">
-                <input type="hidden" name="voltar" th:value="${aba.caminho}">
-                <button type="submit" class="estrela" th:classappend="${v.favorita} ? 'marcada'"
-                        th:title="${v.favorita} ? 'Remover dos favoritos' : 'Favoritar'"
-                        th:attr="aria-label=${v.favorita} ? 'Remover dos favoritos' : 'Favoritar'"
-                        th:text="${v.favorita} ? '★' : '☆'">☆</button>
-            </form>
+    <th:block th:unless="${#lists.isEmpty(vagas)}">
+        <div class="numeros">
+            <div class="numero"><b th:text="${#lists.size(vagas)}">0</b><span>vagas</span></div>
+            <div class="numero destaque"><b th:text="${totalNovas}">0</b><span>novas desde a última visita</span></div>
+            <div class="numero"><b th:text="${totalRemotas}">0</b><span>home office</span></div>
         </div>
-        <h2 class="vaga-titulo">
-            <a th:if="${v.urlSegura}" th:href="${v.urlSegura}" target="_blank" rel="noopener noreferrer"
-               th:text="${v.titulo}">Título</a>
-            <span th:unless="${v.urlSegura}" th:text="${v.titulo}">Título</span>
-        </h2>
-        <p class="empresa" th:text="${v.empresa}">Empresa</p>
-        <p class="local" th:text="${v.localEModalidade}">Local</p>
-        <p class="fonte" th:text="${v.fonte} + ' · ' + ${@fmt.dataRelativa(v.data)}">Fonte</p>
-        <details class="mensagem" th:if="${v.whatsApp}">
-            <summary>Ver mensagem completa</summary>
-            <img class="print" th:if="${v.imagem}" th:src="@{/print(id=${v.id})}" alt="Print da vaga" loading="lazy">
-            <pre class="texto" th:text="${v.texto}">texto</pre>
-        </details>
-    </article>
+
+        <!-- Busca e filtros: funcionam na hora, sem recarregar (js/vagas.js) -->
+        <div class="ferramentas">
+            <label class="busca">
+                <svg th:replace="~{fragmentos :: icone('busca')}"></svg>
+                <input id="busca" type="search" placeholder="Buscar por cargo, empresa ou cidade…"
+                       aria-label="Buscar vagas" autocomplete="off">
+            </label>
+            <div class="filtros" role="group" aria-label="Filtrar vagas">
+                <button type="button" class="filtro" data-filtro="todas" aria-pressed="true">Todas</button>
+                <button type="button" class="filtro" data-filtro="novas" aria-pressed="false"
+                        th:if="${totalNovas > 0}">Novas</button>
+                <th:block th:unless="${aba.caminho == 'whatsapp'}">
+                    <button type="button" class="filtro" data-filtro="presencial" aria-pressed="false">Presencial</button>
+                    <button type="button" class="filtro" data-filtro="remoto" aria-pressed="false">Home office</button>
+                    <button type="button" class="filtro" data-filtro="hibrido" aria-pressed="false">Híbrido</button>
+                </th:block>
+            </div>
+        </div>
+        <p class="resultado" id="resultado" aria-live="polite"></p>
+
+        <div class="lista">
+            <article class="vaga" th:each="v : ${vagas}" th:id="${v.ancora}"
+                     th:classappend="${v.nova} ? 'nova'"
+                     th:data-modalidade="${v.modalidadeChave}" th:data-nova="${v.nova}"
+                     th:data-busca="${v.textoBusca}">
+                <div class="vaga-topo">
+                    <span class="avatar" th:classappend="'cor-' + ${v.corAvatar}" th:text="${v.iniciais}"
+                          aria-hidden="true">LM</span>
+                    <div class="vaga-cabeca">
+                        <h2 class="vaga-titulo">
+                            <a th:if="${v.urlSegura}" th:href="${v.urlSegura}" target="_blank"
+                               rel="noopener noreferrer" th:text="${v.titulo}">Título</a>
+                            <span th:unless="${v.urlSegura}" th:text="${v.titulo}">Título</span>
+                        </h2>
+                        <p class="empresa" th:text="${v.empresa}">Empresa</p>
+                    </div>
+                    <form th:action="@{/favorita}" method="post" class="form-estrela">
+                        <input type="hidden" name="id" th:value="${v.id}">
+                        <input type="hidden" name="voltar" th:value="${aba.caminho}">
+                        <button type="submit" class="estrela" th:classappend="${v.favorita} ? 'marcada'"
+                                th:title="${v.favorita} ? 'Remover dos favoritos' : 'Favoritar'"
+                                th:attr="aria-label=${v.favorita} ? 'Remover dos favoritos' : 'Favoritar',
+                                         aria-pressed=${v.favorita}">
+                            <svg th:replace="~{fragmentos :: icone('estrela')}"></svg>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="etiquetas">
+                    <span class="etiqueta nova" th:if="${v.nova}">Nova</span>
+                    <span class="etiqueta" th:classappend="'m-' + ${v.modalidadeChave}"
+                          th:text="${v.modalidadeTexto}">Presencial</span>
+                    <span class="etiqueta" th:unless="${#strings.isEmpty(v.local)}">
+                        <svg th:replace="~{fragmentos :: icone('local')}"></svg>
+                        <span th:text="${v.local}">Corumbá - MS</span>
+                    </span>
+                </div>
+
+                <details class="mensagem" th:if="${v.whatsApp}">
+                    <summary>Ver mensagem completa</summary>
+                    <img class="print" th:if="${v.imagem}" th:src="@{/print(id=${v.id})}" alt="Print da vaga"
+                         loading="lazy">
+                    <pre class="texto" th:text="${v.texto}">texto</pre>
+                </details>
+
+                <div class="vaga-rodape">
+                    <span>
+                        <svg th:replace="~{fragmentos :: icone('relogio')}"></svg>
+                        <span th:text="${v.fonte} + ' · ' + ${@fmt.dataRelativa(v.data)}">Gupy · hoje</span>
+                    </span>
+                    <a class="ver-vaga" th:if="${v.urlSegura}" th:href="${v.urlSegura}" target="_blank"
+                       rel="noopener noreferrer" th:attr="aria-label='Ver vaga: ' + ${v.titulo}">
+                        <span>Ver vaga</span>
+                        <svg th:replace="~{fragmentos :: icone('externo')}"></svg>
+                    </a>
+                </div>
+            </article>
+        </div>
+
+        <div class="vazio" id="sem-resultado" hidden>
+            <svg th:replace="~{fragmentos :: icone('busca')}"></svg>
+            <p>Nenhuma vaga combina com essa busca.</p>
+        </div>
+    </th:block>
 </main>
+<script th:src="@{/js/vagas.js}" defer></script>
 </body>
 </html>

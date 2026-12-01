@@ -21,9 +21,9 @@ dependencyResolutionManagement {
 
 rootProject.name = "VagasMonitor"
 
-// core = lógica de busca em Java puro (roda no PC e no celular)
-include(":core")
-// app  = aplicativo Android (interface, banco local, notificações)
+// O Gradle aqui é só para o app Android (o Android só compila com Gradle).
+// O núcleo (core) e o site (web) são compilados com Maven: veja o pom.xml na raiz.
+//
+// app = aplicativo Android (interface, banco local, notificações).
+//       Usa o código de core/src/main/java direto da pasta (veja app/build.gradle.kts).
 include(":app")
-// web  = versão site (servidor na nuvem, acesso pelo navegador de qualquer lugar)
-include(":web")

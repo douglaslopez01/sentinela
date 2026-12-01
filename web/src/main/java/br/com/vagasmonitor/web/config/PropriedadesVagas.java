@@ -15,6 +15,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param comandoTesseract programa que lê texto de imagens (VAGAS_COMANDO_TESSERACT)
  * @param telegramToken    opcional: token do bot do Telegram para avisos (VAGAS_TELEGRAM_TOKEN)
  * @param telegramChatId   opcional: seu chat id no Telegram (VAGAS_TELEGRAM_CHAT_ID)
+ * @param semLogin         true = sem tela de login (VAGAS_SEM_LOGIN). Só é aceito quando o site
+ *                         escuta apenas o próprio PC (127.0.0.1); veja {@link SegurancaConfig}.
  */
 @ConfigurationProperties(prefix = "vagas")
 public record PropriedadesVagas(
@@ -24,17 +26,20 @@ public record PropriedadesVagas(
         Path pastaDados,
         String comandoTesseract,
         String telegramToken,
-        String telegramChatId) {
+        String telegramChatId,
+        boolean semLogin) {
 
     public static final int SENHA_MINIMA = 10;
 
     public PropriedadesVagas {
-        if (usuario == null || usuario.isBlank()) {
-            throw new IllegalStateException("Defina o usuário do login em VAGAS_USUARIO");
-        }
-        if (senha == null || senha.length() < SENHA_MINIMA) {
-            throw new IllegalStateException(
-                    "Defina uma senha com pelo menos " + SENHA_MINIMA + " caracteres em VAGAS_SENHA");
+        if (!semLogin) {
+            if (usuario == null || usuario.isBlank()) {
+                throw new IllegalStateException("Defina o usuário do login em VAGAS_USUARIO");
+            }
+            if (senha == null || senha.length() < SENHA_MINIMA) {
+                throw new IllegalStateException(
+                        "Defina uma senha com pelo menos " + SENHA_MINIMA + " caracteres em VAGAS_SENHA");
+            }
         }
         if (intervaloHoras < 1) {
             intervaloHoras = 3;
