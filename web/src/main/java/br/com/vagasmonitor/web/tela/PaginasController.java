@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,7 +53,7 @@ public class PaginasController {
 
     @GetMapping("/entrar")
     public String entrar() {
-        return "entrar";
+        return props.semLogin() ? "redirect:/" : "entrar";
     }
 
     @GetMapping("/")
@@ -62,19 +64,45 @@ public class PaginasController {
     @GetMapping("/vagas/{caminho}")
     public String vagas(@PathVariable String caminho, Model model) {
         Aba aba = Aba.pelo(caminho).orElse(Aba.CORUMBA);
-        List<VagaRegistro> lista = aba == Aba.FAVORITAS ? vagas.favoritas() : vagas.listar(aba.getCategoria());
+        List<VagaRegistro> lista = switch (aba) {
+            case FAVORITAS -> vagas.favoritas();
+            case CANDIDATURAS -> vagas.candidatadas();
+            default -> vagas.listar(aba.getCategoria());
+        };
+        if (aba == Aba.DEV) {
+            // Java é a tecnologia principal: essas vagas aparecem primeiro (mantendo a ordem por data).
+            lista = new ArrayList<>(lista);
+            lista.sort(Comparator.comparing(v -> !v.isJava()));
+        }
         // A lista já foi lida com o selo "NOVA"; a partir da próxima visita elas aparecem como vistas.
         if (aba.getCategoria() != null) {
             vagas.marcarCategoriaVista(aba.getCategoria());
         }
         model.addAttribute("aba", aba);
         model.addAttribute("vagas", lista);
+        model.addAttribute("totalNovas", lista.stream().filter(VagaRegistro::isNova).count());
+        model.addAttribute("totalRemotas", lista.stream().filter(v -> "remoto".equals(v.getModalidadeChave())).count());
+        model.addAttribute("totalJava", lista.stream().filter(VagaRegistro::isJava).count());
+        model.addAttribute("totalJunior", lista.stream().filter(v -> "junior".equals(v.getNivel())).count());
+        model.addAttribute("totalEstagio", lista.stream().filter(v -> "estagio".equals(v.getNivel())).count());
         return "vagas";
     }
 
     @PostMapping("/favorita")
     public String favorita(@RequestParam String id, @RequestParam(defaultValue = "corumba") String voltar) {
         vagas.alternarFavorita(id);
+        // Volta para o mesmo cartão, em vez do topo da página.
+        String ancora = vagas.buscar(id).map(v -> "#" + v.getAncora()).orElse("");
+        return "redirect:/vagas/" + Aba.pelo(voltar).orElse(Aba.CORUMBA).getCaminho() + ancora;
+    }
+
+    /** "Já me candidatei": tira a vaga da busca e guarda na aba Candidaturas (ou desfaz). */
+    @PostMapping("/candidatura")
+    public String candidatura(@RequestParam String id, @RequestParam(defaultValue = "corumba") String voltar,
+                              RedirectAttributes flash) {
+        vagas.alternarCandidatura(id).ifPresent(candidatada -> flash.addFlashAttribute("mensagem", candidatada
+                ? "Vaga movida para a aba Candidaturas. Boa sorte!"
+                : "Pronto, a vaga voltou para a busca."));
         return "redirect:/vagas/" + Aba.pelo(voltar).orElse(Aba.CORUMBA).getCaminho();
     }
 

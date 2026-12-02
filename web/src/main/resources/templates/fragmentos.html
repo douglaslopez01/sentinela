@@ -1,42 +1,84 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
-<!-- Partes repetidas em todas as páginas: <head> e o topo com as abas. -->
+<!-- Partes repetidas em todas as páginas: <head>, o topo com as abas e os ícones. -->
 <head th:fragment="cabeca(titulo)">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#1F5FAD">
+    <meta name="theme-color" content="#5672bd">
+    <meta name="color-scheme" content="light dark">
     <!-- Enquanto a busca roda, a página se recarrega sozinha a cada 20 s -->
     <meta http-equiv="refresh" content="20" th:if="${buscando}">
-    <title th:text="${titulo} + ' · Vagas Monitor'">Vagas Monitor</title>
+    <title th:text="${titulo} + ' · Sentinela'">Sentinela</title>
     <link rel="icon" type="image/svg+xml" th:href="@{/icone.svg}">
     <link rel="stylesheet" th:href="@{/css/estilo.css}">
 </head>
 <body>
 <header class="topo" th:fragment="topo(atual)">
-    <div class="barra">
-        <a class="marca" th:href="@{/}">Vagas Monitor</a>
-        <div class="acoes">
-            <form th:action="@{/buscar}" method="post">
-                <button class="botao-claro" type="submit" th:disabled="${buscando}"
-                        th:text="${buscando} ? 'Buscando…' : 'Atualizar'">Atualizar</button>
-            </form>
-            <form th:action="@{/sair}" method="post">
-                <button class="botao-link" type="submit">Sair</button>
-            </form>
+    <div class="topo-dentro">
+        <div class="barra">
+            <a class="marca" th:href="@{/}">
+                <img th:src="@{/icone.svg}" alt="">
+                <span>
+                    <span class="marca-nome">Sentinela</span><br>
+                    <span class="marca-sub">Vagas em Corumbá e dev remoto</span>
+                </span>
+            </a>
+            <div class="acoes">
+                <span class="situacao" th:title="${ultimaBusca != ''} ? 'Última busca: ' + ${ultimaBusca} : ''">
+                    <i class="ponto" th:classappend="${buscando} ? 'buscando'"></i>
+                    <span th:text="${buscando} ? 'Buscando vagas…'
+                            : (${ultimaBusca != ''} ? 'Atualizado ' + ${ultimaBusca} : 'Primeira busca…')">Atualizado</span>
+                </span>
+                <form th:action="@{/buscar}" method="post">
+                    <button class="botao-topo" type="submit" th:disabled="${buscando}"
+                            th:title="${buscando} ? 'A busca já está rodando' : 'Buscar vagas agora'">
+                        <svg th:replace="~{fragmentos :: icone('atualizar')}"></svg>
+                        <span th:text="${buscando} ? 'Buscando…' : 'Atualizar'">Atualizar</span>
+                    </button>
+                </form>
+                <form th:action="@{/sair}" method="post" th:if="${comLogin}">
+                    <button class="botao-sair" type="submit">Sair</button>
+                </form>
+            </div>
         </div>
+        <nav class="abas" aria-label="Abas">
+            <a th:each="a : ${abas}" th:href="@{/vagas/{c}(c=${a.caminho})}"
+               th:classappend="${a.caminho == atual} ? 'ativa'"
+               th:attr="aria-current=${a.caminho == atual} ? 'page'">
+                <span th:text="${a.titulo}">Aba</span>
+                <span class="contador" th:if="${a.novas > 0}" th:text="${a.novas}"
+                      th:title="${a.novas} + ' nova(s)'">3</span>
+            </a>
+            <a th:href="@{/sites}" th:classappend="${atual == 'sites'} ? 'ativa'">Mais sites</a>
+            <a th:href="@{/status}" th:classappend="${atual == 'status'} ? 'ativa'">Status</a>
+        </nav>
     </div>
-    <p class="subtitulo"
-       th:text="${ultimaBusca != ''} ? 'Atualizado em ' + ${ultimaBusca} : 'Primeira busca em andamento…'">…</p>
-    <nav class="abas">
-        <a th:each="a : ${abas}" th:href="@{/vagas/{c}(c=${a.caminho})}"
-           th:classappend="${a.caminho == atual} ? 'ativa'">
-            <span th:text="${a.titulo}">Aba</span>
-            <span class="selo" th:if="${a.novas > 0}" th:text="${a.novas}">3</span>
-        </a>
-        <a th:href="@{/sites}" th:classappend="${atual == 'sites'} ? 'ativa'">Mais sites</a>
-        <a th:href="@{/status}" th:classappend="${atual == 'status'} ? 'ativa'">Status</a>
-    </nav>
 </header>
+
+<!--
+  Ícones (traço simples, 24x24). Uso: <svg th:replace="~{fragmentos :: icone('busca')}"></svg>
+-->
+<svg th:fragment="icone(nome)" class="icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+     th:switch="${nome}">
+    <g th:case="'busca'"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g>
+    <g th:case="'atualizar'"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></g>
+    <g th:case="'estrela'"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></g>
+    <g th:case="'externo'"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></g>
+    <g th:case="'local'"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></g>
+    <g th:case="'relogio'"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>
+    <g th:case="'vazio'"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></g>
+    <g th:case="'info'"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></g>
+    <g th:case="'ok'"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></g>
+    <g th:case="'alerta'"><path d="M12 3 2 20h20z"/><path d="M12 10v4"/><path d="M12 17h.01"/></g>
+    <g th:case="'enviar'"><path d="M12 15V4"/><path d="m7 9 5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></g>
+    <g th:case="'mensagem'"><path d="M4 5h16v11H8l-4 4z"/></g>
+    <g th:case="'sino'"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></g>
+    <g th:case="'leitura'"><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 10h8"/><path d="M8 14h5"/></g>
+    <g th:case="'globo'"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></g>
+    <g th:case="'maleta'"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3 13h18"/></g>
+    <g th:case="'codigo'"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m14 5-4 14"/></g>
+    <g th:case="*"><circle cx="12" cy="12" r="3"/></g>
+</svg>
 </body>
 </html>

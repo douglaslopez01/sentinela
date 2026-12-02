@@ -12,13 +12,17 @@ public interface VagaRegistroRepository extends JpaRepository<VagaRegistro, Stri
 
     String ORDEM = " ORDER BY v.nova DESC, CASE WHEN v.publicadaEm > 0 THEN v.publicadaEm ELSE v.encontradaEm END DESC";
 
-    @Query("SELECT v FROM VagaRegistro v WHERE v.categoria = ?1" + ORDEM)
+    /** Vagas de uma aba de busca (as já candidatadas ficam só na aba "Candidaturas"). */
+    @Query("SELECT v FROM VagaRegistro v WHERE v.categoria = ?1 AND v.candidatada = false" + ORDEM)
     List<VagaRegistro> listarPorCategoria(String categoria);
 
-    @Query("SELECT v FROM VagaRegistro v WHERE v.favorita = true" + ORDEM)
+    @Query("SELECT v FROM VagaRegistro v WHERE v.favorita = true AND v.candidatada = false" + ORDEM)
     List<VagaRegistro> listarFavoritas();
 
-    long countByCategoriaAndNovaTrue(String categoria);
+    @Query("SELECT v FROM VagaRegistro v WHERE v.candidatada = true ORDER BY v.candidatadaEm DESC")
+    List<VagaRegistro> listarCandidatadas();
+
+    long countByCategoriaAndNovaTrueAndCandidatadaFalse(String categoria);
 
     @Query("SELECT v.id FROM VagaRegistro v")
     List<String> listarIds();
@@ -28,22 +32,22 @@ public interface VagaRegistroRepository extends JpaRepository<VagaRegistro, Stri
     int marcarAindaPublicadas(Collection<String> ids, long agora);
 
     @Modifying
-    @Query("DELETE FROM VagaRegistro v WHERE v.favorita = false AND v.categoria <> 'WHATSAPP' AND v.vistaNaFonteEm < ?1")
+    @Query("DELETE FROM VagaRegistro v WHERE v.favorita = false AND v.candidatada = false AND v.categoria <> 'WHATSAPP' AND v.vistaNaFonteEm < ?1")
     int removerEncerradas(long limite);
 
     @Query("SELECT v.imagem FROM VagaRegistro v WHERE v.categoria = 'WHATSAPP' AND v.favorita = false "
-            + "AND v.encontradaEm < ?1 AND v.imagem IS NOT NULL")
+            + "AND v.candidatada = false AND v.encontradaEm < ?1 AND v.imagem IS NOT NULL")
     List<String> imagensWhatsAppAntigas(long limite);
 
     @Modifying
-    @Query("DELETE FROM VagaRegistro v WHERE v.categoria = 'WHATSAPP' AND v.favorita = false AND v.encontradaEm < ?1")
+    @Query("DELETE FROM VagaRegistro v WHERE v.categoria = 'WHATSAPP' AND v.favorita = false AND v.candidatada = false AND v.encontradaEm < ?1")
     int removerWhatsAppAntigas(long limite);
 
-    @Query("SELECT v.imagem FROM VagaRegistro v WHERE v.categoria = 'WHATSAPP' AND v.imagem IS NOT NULL")
+    @Query("SELECT v.imagem FROM VagaRegistro v WHERE v.categoria = 'WHATSAPP' AND v.candidatada = false AND v.imagem IS NOT NULL")
     List<String> todasImagensWhatsApp();
 
     @Modifying
-    @Query("DELETE FROM VagaRegistro v WHERE v.categoria = 'WHATSAPP'")
+    @Query("DELETE FROM VagaRegistro v WHERE v.categoria = 'WHATSAPP' AND v.candidatada = false")
     int removerTodasWhatsApp();
 
     @Modifying

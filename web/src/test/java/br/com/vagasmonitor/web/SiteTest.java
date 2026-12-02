@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -21,6 +23,8 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
 import br.com.vagasmonitor.core.modelo.Categoria;
+import br.com.vagasmonitor.core.modelo.Modalidade;
+import br.com.vagasmonitor.core.modelo.Vaga;
 import br.com.vagasmonitor.web.dados.VagaServico;
 
 /**
@@ -78,7 +82,7 @@ class SiteTest {
     @Test
     void paginasAbremLogado() throws Exception {
         for (String pagina : new String[] {"/vagas/corumba", "/vagas/dev", "/vagas/whatsapp", "/vagas/favoritas",
-                "/sites", "/status"}) {
+                "/vagas/candidaturas", "/sites", "/status"}) {
             mvc.perform(get(pagina).with(user("teste"))).andExpect(status().isOk());
         }
     }
@@ -96,6 +100,36 @@ class SiteTest {
                 .anySatisfy(v -> assertThat(v.getTitulo()).isEqualTo("Vaga: Garçom"));
         mvc.perform(get("/vagas/whatsapp").with(user("teste")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Vaga: Garçom")));
+    }
+
+    @Test
+    void jaMeCandidateiTiraDaBuscaEGuardaEmCandidaturas() throws Exception {
+        Vaga vaga = Vaga.builder().fonte("Gupy").idExterno("cand-1").titulo("Desenvolvedor Java Júnior")
+                .empresa("Empresa Teste").local("Remoto").modalidade(Modalidade.REMOTO)
+                .categoria(Categoria.DEV_REMOTO).url("https://exemplo.com/vaga").build();
+        vagas.salvarResultado(List.of(vaga));
+        assertThat(vagas.listar(Categoria.DEV_REMOTO)).anySatisfy(v -> assertThat(v.getId()).isEqualTo(vaga.getId()));
+
+        mvc.perform(post("/candidatura").with(user("teste")).with(csrf())
+                        .param("id", vaga.getId()).param("voltar", "dev"))
+                .andExpect(redirectedUrl("/vagas/dev"))
+                .andExpect(flash().attribute("mensagem", "Vaga movida para a aba Candidaturas. Boa sorte!"));
+        assertThat(vagas.listar(Categoria.DEV_REMOTO)).noneSatisfy(v -> assertThat(v.getId()).isEqualTo(vaga.getId()));
+        assertThat(vagas.candidatadas()).anySatisfy(v -> assertThat(v.getId()).isEqualTo(vaga.getId()));
+
+        // A próxima busca encontra a mesma vaga, mas ela continua fora da aba Dev.
+        vagas.salvarResultado(List.of(vaga));
+        assertThat(vagas.listar(Categoria.DEV_REMOTO)).noneSatisfy(v -> assertThat(v.getId()).isEqualTo(vaga.getId()));
+        mvc.perform(get("/vagas/candidaturas").with(user("teste")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Desenvolvedor Java Júnior")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Desfazer")));
+
+        // Desfazer: volta para a busca.
+        mvc.perform(post("/candidatura").with(user("teste")).with(csrf())
+                        .param("id", vaga.getId()).param("voltar", "candidaturas"))
+                .andExpect(redirectedUrl("/vagas/candidaturas"));
+        assertThat(vagas.listar(Categoria.DEV_REMOTO)).anySatisfy(v -> assertThat(v.getId()).isEqualTo(vaga.getId()));
+        assertThat(vagas.candidatadas()).noneSatisfy(v -> assertThat(v.getId()).isEqualTo(vaga.getId()));
     }
 
     @Test

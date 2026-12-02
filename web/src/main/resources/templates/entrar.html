@@ -3,12 +3,13 @@
 <head th:replace="~{fragmentos :: cabeca('Entrar')}"></head>
 <body class="fundo-entrar">
 <main class="entrar">
-    <form class="cartao" th:action="@{/entrar}" method="post">
+    <form th:action="@{/entrar}" method="post">
         <img th:src="@{/icone.svg}" alt="" class="logo">
-        <h1>Vagas Monitor</h1>
+        <h1>Sentinela</h1>
+        <p class="sub">Entre para ver suas vagas</p>
         <p class="erro" th:if="${param.erro}">Usuário ou senha incorretos.</p>
         <p class="erro" th:if="${param.bloqueado}">Muitas tentativas erradas. Tente de novo daqui a 15 minutos.</p>
-        <p class="ok" th:if="${param.saiu}">Você saiu da sua conta.</p>
+        <p class="sucesso" th:if="${param.saiu}">Você saiu da sua conta.</p>
         <label>Usuário
             <input name="username" autocomplete="username" autocapitalize="none" required autofocus>
         </label>

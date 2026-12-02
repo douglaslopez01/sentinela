@@ -15,7 +15,10 @@ public enum Aba {
     WHATSAPP("whatsapp", "WhatsApp", Categoria.WHATSAPP,
             "Nenhuma vaga dos grupos ainda. Envie um print ou cole o texto de uma vaga acima."),
     FAVORITAS("favoritas", "Favoritas", null,
-            "Clique na ☆ de uma vaga para guardá-la aqui.");
+            "Clique na estrela de uma vaga para guardá-la aqui."),
+    CANDIDATURAS("candidaturas", "Candidaturas", null,
+            "Quando se candidatar a uma vaga, clique em \"Já me candidatei\" no cartão dela: "
+                    + "ela sai da busca e fica guardada aqui.");
 
     private final String caminho;
     private final String titulo;

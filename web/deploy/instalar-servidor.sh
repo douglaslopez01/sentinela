@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# Instala (ou atualiza) o Vagas Monitor num servidor Ubuntu 22.04/24.04
+# Instala (ou atualiza) o Sentinela num servidor Ubuntu 22.04/24.04
 # (ex.: máquina "Always Free" da Oracle Cloud).
 #
 # Uso (no servidor):   sudo bash instalar-servidor.sh <IP-PÚBLICO> [domínio]
@@ -69,10 +69,10 @@ if [ ! -f "$ARQUIVO_ENV" ]; then
     done
     umask 077
     cat > "$ARQUIVO_ENV" <<EOF
-# Configurações do Vagas Monitor. Depois de editar: sudo systemctl restart vagas-monitor
+# Configurações do Sentinela. Depois de editar: sudo systemctl restart vagas-monitor
 VAGAS_USUARIO=$USUARIO
 VAGAS_SENHA=$SENHA
-VAGAS_INTERVALO_HORAS=3
+VAGAS_INTERVALO_HORAS=2
 VAGAS_PASTA_DADOS=$PASTA_DADOS
 
 # Avisos no Telegram (opcional; veja o GUIA-ORACLE.md):
@@ -91,7 +91,7 @@ MEMORIA_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)
 if [ "$MEMORIA_MB" -lt 2048 ]; then HEAP=384m; else HEAP=768m; fi
 cat > /etc/systemd/system/vagas-monitor.service <<EOF
 [Unit]
-Description=Vagas Monitor (site)
+Description=Sentinela (site)
 After=network-online.target
 Wants=network-online.target
 

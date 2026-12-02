@@ -8,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import br.com.vagasmonitor.web.config.PropriedadesVagas;
 import br.com.vagasmonitor.web.dados.VagaServico;
 import br.com.vagasmonitor.web.monitor.MonitorAgendado;
 
@@ -21,18 +22,21 @@ public class DadosComuns {
     private final VagaServico vagas;
     private final MonitorAgendado monitor;
     private final Formatos fmt;
+    private final PropriedadesVagas props;
 
-    public DadosComuns(VagaServico vagas, MonitorAgendado monitor, Formatos fmt) {
+    public DadosComuns(VagaServico vagas, MonitorAgendado monitor, Formatos fmt, PropriedadesVagas props) {
         this.vagas = vagas;
         this.monitor = monitor;
         this.fmt = fmt;
+        this.props = props;
     }
 
     @ModelAttribute
     public void preencher(Model model, Principal usuario) {
-        if (usuario == null) {
+        if (usuario == null && !props.semLogin()) {
             return; // tela de login: não mostra nenhum dado
         }
+        model.addAttribute("comLogin", !props.semLogin());
         List<AbaComContador> abas = new ArrayList<>();
         for (Aba aba : Aba.values()) {
             long novas = aba.getCategoria() == null ? 0 : vagas.contarNovas(aba.getCategoria());

@@ -65,6 +65,10 @@ public class GitHubVagasFonte implements FonteDeVagas {
             if (titulo.isEmpty() || id.isEmpty()) {
                 continue;
             }
+            // Atualizações automáticas de bibliotecas e vagas abandonadas ("Stale") não são vagas abertas.
+            if (etiquetas.contains("dependencies") || etiquetas.contains("stale")) {
+                continue;
+            }
             vagas.add(Vaga.builder()
                     .fonte(nome())
                     .idExterno(id)

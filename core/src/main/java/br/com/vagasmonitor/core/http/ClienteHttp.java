@@ -26,7 +26,9 @@ public class ClienteHttp {
     private static final int TENTATIVAS = 2;
     private static final long INTERVALO_MINIMO_POR_SITE_MS = 1500;
     /** O LinkedIn bloqueia (HTTP 429) quem busca rápido demais, então esperamos mais. */
-    private static final long INTERVALO_MINIMO_LINKEDIN_MS = 5000;
+    private static final long INTERVALO_MINIMO_LINKEDIN_MS = 7000;
+    /** Depois de um "HTTP 429 - muitas requisições", o site fica em pausa por este tempo. */
+    private static final long PAUSA_APOS_429_MS = 45_000;
 
     private final OkHttpClient http;
     private final Map<String, Long> ultimaRequisicaoPorSite = new HashMap<>();
@@ -50,7 +52,8 @@ public class ClienteHttp {
 
     /**
      * Faz a requisição. Se a conexão falhar (internet instável) ou o site der
-     * erro 5xx, tenta mais uma vez antes de desistir.
+     * erro 5xx, tenta mais uma vez antes de desistir. Se o site pedir para ir
+     * mais devagar (429), pausa todas as requisições a ele e tenta de novo depois.
      */
     public String get(String url, Map<String, String> cabecalhos) throws IOException {
         IOException ultimoErro = null;
@@ -59,7 +62,9 @@ public class ClienteHttp {
             try {
                 return executar(url, cabecalhos);
             } catch (RespostaHttpException e) {
-                if (!e.valeTentarDeNovo()) {
+                if (e.getCodigo() == 429) {
+                    pausarSite(url, PAUSA_APOS_429_MS);
+                } else if (!e.valeTentarDeNovo()) {
                     throw e;
                 }
                 ultimoErro = e;
@@ -105,6 +110,15 @@ public class ClienteHttp {
                 Thread.currentThread().interrupt();
                 throw new IOException("Busca interrompida", e);
             }
+        }
+    }
+
+    /** Nenhuma requisição a este site sai antes de passar a pausa. */
+    private void pausarSite(String url, long pausaMs) {
+        String site = host(url);
+        synchronized (ultimaRequisicaoPorSite) {
+            long liberadoEm = System.currentTimeMillis() + pausaMs;
+            ultimaRequisicaoPorSite.merge(site, liberadoEm, Math::max);
         }
     }
 

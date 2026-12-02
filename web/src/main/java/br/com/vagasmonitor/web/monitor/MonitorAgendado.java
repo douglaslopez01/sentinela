@@ -40,7 +40,7 @@ public class MonitorAgendado {
     }
 
     /** Roda 30 s depois de ligar o servidor e depois a cada N horas (VAGAS_INTERVALO_HORAS). */
-    @Scheduled(initialDelayString = "PT30S", fixedDelayString = "PT${vagas.intervalo-horas:3}H")
+    @Scheduled(initialDelayString = "PT30S", fixedDelayString = "PT${vagas.intervalo-horas:2}H")
     public void buscaAgendada() {
         buscar();
     }

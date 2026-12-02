@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * Versão site do Vagas Monitor: roda num servidor (ex.: Oracle Cloud) e é
+ * Versão site do Sentinela: roda num servidor (ex.: Oracle Cloud) e é
  * acessada pelo navegador, de qualquer lugar, com login e senha.
  */
 @SpringBootApplication

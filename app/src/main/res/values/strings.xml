@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Vagas Monitor</string>
+    <string name="app_name">Sentinela</string>
 
     <!-- Abas -->
     <string name="aba_corumba">Corumbá-MS</string>
@@ -65,7 +65,7 @@
     <!-- WhatsApp -->
     <string name="aba_whatsapp">WhatsApp</string>
     <string name="menu_whatsapp">Grupos do WhatsApp</string>
-    <string name="vazio_whatsapp">Nenhuma vaga dos grupos ainda.\n\nMenu ⋮ → Grupos do WhatsApp para escolher os grupos.\n\nOu, em qualquer print de vaga, toque em Compartilhar → Vagas Monitor.</string>
+    <string name="vazio_whatsapp">Nenhuma vaga dos grupos ainda.\n\nMenu ⋮ → Grupos do WhatsApp para escolher os grupos.\n\nOu, em qualquer print de vaga, toque em Compartilhar → Sentinela.</string>
     <string name="whatsapp_print">Print</string>
     <string name="whatsapp_mensagem">Mensagem</string>
     <string name="whatsapp_origem">%1$s · %2$s</string>
@@ -78,16 +78,16 @@
     <string name="grupos_explicacao">Digite o nome do grupo exatamente como aparece no WhatsApp. Para mais de um grupo, separe por vírgula.\n\nO app lê só as notificações desses grupos, no próprio celular. O grupo não pode estar silenciado.</string>
     <string name="grupos_dica">Ex.: Vagas Corumbá, Empregos MS</string>
     <string name="acesso_notificacoes_titulo">Falta 1 permissão</string>
-    <string name="acesso_notificacoes_explicacao">Para ler as mensagens dos grupos, ligue o Vagas Monitor em \"Acesso a notificações\".\n\nSe o Android disser \"Configuração restrita\" (acontece com apps instalados por APK no Android 13+), toque em \"Liberar configuração restrita\", depois em ⋮ → \"Permitir configurações restritas\" e tente de novo.\n\nPara os prints: deixe ligado o download automático de fotos e a \"Visibilidade de mídia\" do grupo.</string>
+    <string name="acesso_notificacoes_explicacao">Para ler as mensagens dos grupos, ligue o Sentinela em \"Acesso a notificações\".\n\nSe o Android disser \"Configuração restrita\" (acontece com apps instalados por APK no Android 13+), toque em \"Liberar configuração restrita\", depois em ⋮ → \"Permitir configurações restritas\" e tente de novo.\n\nPara os prints: deixe ligado o download automático de fotos e a \"Visibilidade de mídia\" do grupo.</string>
     <string name="abrir_configuracoes">Abrir configurações</string>
     <string name="config_restrita">Liberar configuração restrita</string>
     <string name="status_whatsapp">WhatsApp\nGrupos: %1$s\nAcesso a notificações: %2$s\nAcesso às fotos: %3$s</string>
     <string name="nenhum">nenhum</string>
     <string name="liberado">liberado</string>
     <string name="bloqueado">não liberado</string>
-    <string name="leitor_rotulo">Vagas Monitor – grupos do WhatsApp</string>
+    <string name="leitor_rotulo">Sentinela – grupos do WhatsApp</string>
 
-    <!-- Compartilhar → Vagas Monitor -->
+    <!-- Compartilhar → Sentinela -->
     <string name="importar_rotulo">Salvar vaga</string>
     <string name="importar_lendo">Lendo a vaga…</string>
     <string name="importar_nada">Nada para importar.</string>

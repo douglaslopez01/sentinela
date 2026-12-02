@@ -6,7 +6,7 @@
         <item name="colorSecondary">@color/azul</item>
     </style>
 
-    <!-- Tela de "Compartilhar → Vagas Monitor": não mostra nada, só um aviso rápido -->
+    <!-- Tela de "Compartilhar → Sentinela": não mostra nada, só um aviso rápido -->
     <style name="Theme.VagasMonitor.Invisivel" parent="Theme.VagasMonitor">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

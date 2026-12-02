@@ -16,3 +16,5 @@ keystore/
 /dados/
 /web/dados/
 *.key
+# Maven (núcleo e site)
+target/

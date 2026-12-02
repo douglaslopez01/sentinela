@@ -4,25 +4,54 @@
 <body>
 <header th:replace="~{fragmentos :: topo('status')}"></header>
 <main class="conteudo">
-    <section class="cartao">
-        <h2>Busca automática</h2>
-        <dl class="lista-status">
-            <dt>Frequência</dt>
-            <dd th:text="'A cada ' + ${intervaloHoras} + (${intervaloHoras} == 1 ? ' hora' : ' horas')">3 h</dd>
-            <dt>Última busca</dt>
-            <dd th:text="${ultimaBusca != ''} ? ${ultimaBusca} + ' (' + ${ultimasNovas} + ' novas)' : 'ainda não terminou'">—</dd>
-            <dt>Avisos no Telegram</dt>
-            <dd th:text="${telegram} ? 'ligados' : 'desligados (veja o guia para ativar)'">—</dd>
-            <dt>Leitura de prints (OCR)</dt>
-            <dd th:text="${ocr} ? 'funcionando' : 'indisponível: Tesseract não instalado'">—</dd>
-        </dl>
-    </section>
-    <section class="cartao">
-        <h2>Fontes com problema na última busca</h2>
-        <p th:if="${#maps.isEmpty(erros)}">Todas as fontes responderam normalmente.</p>
-        <ul th:unless="${#maps.isEmpty(erros)}">
-            <li th:each="e : ${erros}"><strong th:text="${e.key}">Fonte</strong>: <span th:text="${e.value}">erro</span></li>
-        </ul>
+    <div class="titulo-pagina">
+        <h1>Status</h1>
+        <p>Como está a busca automática de vagas.</p>
+    </div>
+
+    <div class="status-grade">
+        <div class="status-item">
+            <svg th:replace="~{fragmentos :: icone('atualizar')}"></svg>
+            <div>
+                <b>Busca automática</b>
+                <span th:text="'A cada ' + ${intervaloHoras} + (${intervaloHoras} == 1 ? ' hora' : ' horas')">A cada 3 horas</span>
+            </div>
+        </div>
+        <div class="status-item">
+            <svg th:replace="~{fragmentos :: icone('relogio')}"></svg>
+            <div>
+                <b>Última busca</b>
+                <span th:text="${buscando} ? 'rodando agora…'
+                        : (${ultimaBusca != ''} ? ${ultimaBusca} + ' · ' + ${ultimasNovas} + ' nova(s)' : 'ainda não terminou')">—</span>
+            </div>
+        </div>
+        <div class="status-item">
+            <svg th:replace="~{fragmentos :: icone('sino')}"></svg>
+            <div>
+                <b>Avisos no Telegram</b>
+                <span th:class="${telegram} ? 'ok' : ''"
+                      th:text="${telegram} ? 'Ligados' : 'Desligados (veja o guia para ativar)'">—</span>
+            </div>
+        </div>
+        <div class="status-item">
+            <svg th:replace="~{fragmentos :: icone('leitura')}"></svg>
+            <div>
+                <b>Leitura de prints (OCR)</b>
+                <span th:class="${ocr} ? 'ok' : 'alerta'"
+                      th:text="${ocr} ? 'Funcionando' : 'Indisponível: Tesseract não instalado'">—</span>
+            </div>
+        </div>
+    </div>
+
+    <section class="painel">
+        <h2>Fontes na última busca</h2>
+        <p class="ok" th:if="${#maps.isEmpty(erros)}">Todas as fontes responderam normalmente.</p>
+        <th:block th:unless="${#maps.isEmpty(erros)}">
+            <p>Estas fontes falharam (normalmente é temporário e se resolve na próxima busca):</p>
+            <ul class="erros">
+                <li th:each="e : ${erros}"><strong th:text="${e.key}">Fonte</strong>: <span th:text="${e.value}">erro</span></li>
+            </ul>
+        </th:block>
     </section>
 </main>
 </body>

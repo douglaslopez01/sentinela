@@ -13,6 +13,7 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.vagasmonitor.core.filtro.Filtros;
 import br.com.vagasmonitor.core.modelo.Categoria;
 import br.com.vagasmonitor.core.modelo.Vaga;
 import br.com.vagasmonitor.web.config.PropriedadesVagas;
@@ -48,7 +49,7 @@ public class VagaServico {
 
     @Transactional(readOnly = true)
     public long contarNovas(Categoria categoria) {
-        return repositorio.countByCategoriaAndNovaTrue(categoria.name());
+        return repositorio.countByCategoriaAndNovaTrueAndCandidatadaFalse(categoria.name());
     }
 
     @Transactional(readOnly = true)
@@ -63,6 +64,24 @@ public class VagaServico {
         repositorio.findById(id).ifPresent(v -> v.setFavorita(!v.isFavorita()));
     }
 
+    /** Vagas em que o usuário já se candidatou, da mais recente para a mais antiga. */
+    @Transactional(readOnly = true)
+    public List<VagaRegistro> candidatadas() {
+        return repositorio.listarCandidatadas();
+    }
+
+    /**
+     * Marca (ou desmarca) "já me candidatei".
+     * @return o novo estado: true = foi para Candidaturas; vazio se a vaga não existe
+     */
+    @Transactional
+    public Optional<Boolean> alternarCandidatura(String id) {
+        return repositorio.findById(id).map(v -> {
+            v.setCandidatada(!v.isCandidatada(), System.currentTimeMillis());
+            return v.isCandidatada();
+        });
+    }
+
     @Transactional
     public void marcarVista(String id) {
         repositorio.findById(id).ifPresent(v -> v.setNova(false));
@@ -73,7 +92,7 @@ public class VagaServico {
         repositorio.marcarCategoriaVista(categoria.name());
     }
 
-    /** Apaga todas as vagas do WhatsApp e os prints (inclusive favoritas). */
+    /** Apaga todas as vagas da aba WhatsApp e os prints (inclusive favoritas; as candidatadas ficam). */
     @Transactional
     public int apagarTudoDoWhatsApp() {
         apagarArquivos(repositorio.todasImagensWhatsApp());
@@ -100,10 +119,25 @@ public class VagaServico {
             repositorio.marcarAindaPublicadas(ids, agora);
         }
         repositorio.removerEncerradas(agora - PRAZO_ENCERRADA.toMillis());
+        removerForaDoPerfilDev();
         long limiteWhatsApp = agora - PRAZO_WHATSAPP.toMillis();
         apagarArquivos(repositorio.imagensWhatsAppAntigas(limiteWhatsApp));
         repositorio.removerWhatsAppAntigas(limiteWhatsApp);
         return novas;
+    }
+
+    /**
+     * Tira do painel Dev as vagas que não passam mais no filtro (ex.: salvas antes de ele
+     * ficar mais rígido). As favoritas nunca são apagadas.
+     */
+    private void removerForaDoPerfilDev() {
+        long agora = System.currentTimeMillis();
+        List<VagaRegistro> fora = repositorio.listarPorCategoria(Categoria.DEV_REMOTO.name()).stream()
+                .filter(v -> !v.isFavorita())
+                .filter(v -> !Filtros.perfilDev(v.getTitulo(), "LinkedIn".equals(v.getFonte()))
+                        || !Filtros.publicacaoRecente(v.getPublicadaEm(), agora, Filtros.diasMaximos(v.getFonte())))
+                .toList();
+        repositorio.deleteAll(fora);
     }
 
     /** @return true se era nova; false se a mesma vaga já estava salva */
