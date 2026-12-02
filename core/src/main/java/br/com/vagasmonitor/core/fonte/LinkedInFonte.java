@@ -26,13 +26,15 @@ public class LinkedInFonte implements FonteDeVagas {
     private static final String TRABALHO_REMOTO = "2";
     /** Códigos do LinkedIn para nível "Estágio" (1) e "Assistente/Júnior" (2). */
     private static final String NIVEIS_INICIAIS = "1%2C2";
-    /** Somente vagas publicadas nos últimos 7 dias. */
-    private static final String ULTIMOS_7_DIAS = "r604800";
+    /** Padrão: vagas publicadas nos últimos 7 dias. */
+    private static final int DIAS_PADRAO = 7;
 
     private final ClienteHttp http;
     private final String palavrasChave;
     private final String localizacao;
-    private final boolean somenteRemotoNivelInicial;
+    private final boolean filtroRemoto;
+    private final boolean filtroNivelInicial;
+    private final int dias;
     private final Categoria categoria;
     private final int maxPaginas;
 
@@ -45,10 +47,24 @@ public class LinkedInFonte implements FonteDeVagas {
      */
     public LinkedInFonte(ClienteHttp http, String palavrasChave, String localizacao,
                          boolean somenteRemotoNivelInicial, Categoria categoria, int maxPaginas) {
+        this(http, palavrasChave, localizacao, somenteRemotoNivelInicial, somenteRemotoNivelInicial,
+                DIAS_PADRAO, categoria, maxPaginas);
+    }
+
+    /**
+     * @param filtroRemoto       true = pede ao LinkedIn só vagas marcadas como remotas. Atenção: muitas
+     *                           vagas remotas dizem "Remote" só no título e ficam de fora desse filtro.
+     * @param filtroNivelInicial true = pede ao LinkedIn só nível estágio/júnior
+     * @param dias               até quantos dias depois de publicada (vagas abertas há semanas ainda contam)
+     */
+    public LinkedInFonte(ClienteHttp http, String palavrasChave, String localizacao, boolean filtroRemoto,
+                         boolean filtroNivelInicial, int dias, Categoria categoria, int maxPaginas) {
         this.http = http;
         this.palavrasChave = palavrasChave;
         this.localizacao = localizacao;
-        this.somenteRemotoNivelInicial = somenteRemotoNivelInicial;
+        this.filtroRemoto = filtroRemoto;
+        this.filtroNivelInicial = filtroNivelInicial;
+        this.dias = dias;
         this.categoria = categoria;
         this.maxPaginas = maxPaginas;
     }
@@ -90,10 +106,13 @@ public class LinkedInFonte implements FonteDeVagas {
         StringBuilder url = new StringBuilder(URL_BUSCA)
                 .append("?keywords=").append(Textos.codificarUrl(palavrasChave))
                 .append(parametroLocal)
-                .append("&f_TPR=").append(ULTIMOS_7_DIAS)
+                .append("&f_TPR=r").append(dias * 24L * 60 * 60)   // "r604800" = 7 dias, em segundos
                 .append("&start=").append(inicio);
-        if (somenteRemotoNivelInicial) {
-            url.append("&f_WT=").append(TRABALHO_REMOTO).append("&f_E=").append(NIVEIS_INICIAIS);
+        if (filtroRemoto) {
+            url.append("&f_WT=").append(TRABALHO_REMOTO);
+        }
+        if (filtroNivelInicial) {
+            url.append("&f_E=").append(NIVEIS_INICIAIS);
         }
         return url.toString();
     }
@@ -132,8 +151,8 @@ public class LinkedInFonte implements FonteDeVagas {
      */
     private Modalidade modalidade(String titulo, String local) {
         Modalidade peloTexto = Modalidade.deTexto(titulo + " " + local);
-        if (!somenteRemotoNivelInicial) {
-            return peloTexto;
+        if (!filtroRemoto) {
+            return peloTexto; // sem o filtro do LinkedIn: só é remota se o título/local disser ("Remote", "Home office")
         }
         return peloTexto == Modalidade.PRESENCIAL || peloTexto == Modalidade.HIBRIDO ? peloTexto : Modalidade.REMOTO;
     }

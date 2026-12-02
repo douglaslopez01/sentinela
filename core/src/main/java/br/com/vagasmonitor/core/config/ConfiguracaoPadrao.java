@@ -71,9 +71,11 @@ public final class ConfiguracaoPadrao {
             new Busca("estágio ti", 1));
 
     /**
-     * Buscas no LinkedIn (remoto + nível estágio/júnior, últimos 7 dias). O LinkedIn bloqueia
-     * quem faz muitas buscas seguidas, então são poucas e com pausa de 5 s entre elas.
+     * Buscas no LinkedIn (remoto + nível estágio/júnior, últimos 30 dias). O LinkedIn bloqueia
+     * quem faz muitas buscas seguidas, então há pausa de 7 s entre elas.
+     * Antes eram só 7 dias: vagas júnior que continuam abertas há 2 ou 3 semanas ficavam de fora.
      */
+    static final int DIAS_LINKEDIN_DEV = 30;
     static final List<Busca> BUSCAS_LINKEDIN_DEV = Arrays.asList(
             // O LinkedIn devolve só 10 vagas por página: os termos principais leem mais páginas.
             new Busca("java", 5),
@@ -84,6 +86,17 @@ public final class ConfiguracaoPadrao {
             new Busca("estágio desenvolvimento", 3),
             new Busca("estágio ti", 2),
             new Busca("programador", 3));
+
+    /**
+     * A busca exata "java junior" (a mesma que a pessoa faz no site do LinkedIn), com janela de 90 dias.
+     * Vai duas vezes: com o filtro "remoto" do LinkedIn e SEM ele, porque muitas vagas dizem
+     * "(Remote)" só no título e o LinkedIn não as marca como remotas. Na busca sem filtro,
+     * o Sentinela só aceita a vaga se o título ou o local disser remoto/home office.
+     */
+    static final int DIAS_LINKEDIN_JAVA_JUNIOR = 90;
+    static final List<Busca> BUSCAS_LINKEDIN_JAVA_JUNIOR = Arrays.asList(
+            new Busca("java junior", 4),
+            new Busca("java estagio", 2));
 
     /**
      * Empresas vigiadas de perto no LinkedIn: todas as vagas de dev de estágio/júnior delas,
@@ -141,8 +154,17 @@ public final class ConfiguracaoPadrao {
         // títulos sem nível só entram se forem de Java; agências e vagas sêniores ficam de fora.
         FiltroVaga filtroLinkedIn = Filtros.devSiteJaFiltrouNivel().e(Filtros.homeOffice()).e(Filtros.recente());
         for (Busca b : BUSCAS_LINKEDIN_DEV) {
-            fontes.add(new FonteMonitorada(
-                    new LinkedInFonte(http, b.termo, LinkedInFonte.GEO_ID_BRASIL, true, c, b.paginas), filtroLinkedIn));
+            fontes.add(new FonteMonitorada(new LinkedInFonte(http, b.termo, LinkedInFonte.GEO_ID_BRASIL,
+                    true, true, DIAS_LINKEDIN_DEV, c, b.paginas), filtroLinkedIn));
+        }
+
+        // "java junior" com e sem o filtro "remoto" do LinkedIn (ver BUSCAS_LINKEDIN_JAVA_JUNIOR).
+        // Aqui o título precisa dizer o nível (júnior/estágio) e a vaga precisa ser home office.
+        for (Busca b : BUSCAS_LINKEDIN_JAVA_JUNIOR) {
+            fontes.add(new FonteMonitorada(new LinkedInFonte(http, b.termo, LinkedInFonte.GEO_ID_BRASIL,
+                    true, false, DIAS_LINKEDIN_JAVA_JUNIOR, c, b.paginas), devJuniorRemoto));
+            fontes.add(new FonteMonitorada(new LinkedInFonte(http, b.termo, LinkedInFonte.GEO_ID_BRASIL,
+                    false, false, DIAS_LINKEDIN_JAVA_JUNIOR, c, b.paginas), devJuniorRemoto));
         }
 
         // Empresas vigiadas: busca pelo nome e aceita só vagas de dev (estágio/júnior) daquela empresa.

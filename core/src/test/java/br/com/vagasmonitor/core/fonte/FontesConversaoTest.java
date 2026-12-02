@@ -83,6 +83,27 @@ public class FontesConversaoTest {
         assertEquals("https://www.linkedin.com/jobs/view/4438972097", vagas.get(0).getUrl());
     }
 
+    /** Sem o filtro "remoto" do LinkedIn, só é home office quando o título/local diz (ex.: "(Remote)"). */
+    @Test
+    public void linkedInSemFiltroRemotoUsaOTitulo() {
+        String html = cartaoLinkedIn("111", "Java Analista de Aplicação/Suporte | Junior (Remote)", "Brasil")
+                + cartaoLinkedIn("222", "Desenvolvedor Java Junior", "Blumenau, SC");
+
+        List<Vaga> vagas = new LinkedInFonte(null, "java junior", LinkedInFonte.GEO_ID_BRASIL,
+                false, false, 60, Categoria.DEV_REMOTO, 1).converter(html);
+
+        assertEquals(Modalidade.REMOTO, vagas.get(0).getModalidade());
+        assertEquals(Modalidade.NAO_INFORMADO, vagas.get(1).getModalidade());
+    }
+
+    private static String cartaoLinkedIn(String id, String titulo, String local) {
+        return "<li><div class=\"base-card base-search-card\" data-entity-urn=\"urn:li:jobPosting:" + id + "\">"
+                + "<a class=\"base-card__full-link\" href=\"https://www.linkedin.com/jobs/view/x-" + id + "\"></a>"
+                + "<h3 class=\"base-search-card__title\">" + titulo + "</h3>"
+                + "<h4 class=\"base-search-card__subtitle\"><a>Empresa</a></h4>"
+                + "<span class=\"job-search-card__location\">" + local + "</span></div></li>";
+    }
+
     @Test
     public void gitHubAcrescentaNivelDaEtiqueta() throws Exception {
         String json = "[{\"number\":12493,\"title\":\"[Remoto] Desenvolvedor Python @ Acme\","
