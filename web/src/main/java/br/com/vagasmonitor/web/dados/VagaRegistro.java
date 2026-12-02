@@ -8,6 +8,7 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 
 import br.com.vagasmonitor.core.filtro.DetectorDeVaga;
+import br.com.vagasmonitor.core.filtro.Filtros;
 import br.com.vagasmonitor.core.modelo.Categoria;
 import br.com.vagasmonitor.core.modelo.Modalidade;
 import br.com.vagasmonitor.core.modelo.Vaga;
@@ -41,6 +42,16 @@ public class VagaRegistro {
     private long vistaNaFonteEm;
     private boolean nova;
     private boolean favorita;
+
+    /**
+     * O usuário já se candidatou: a vaga sai das abas de busca e fica na aba "Candidaturas".
+     * O DEFAULT faz o banco antigo ganhar a coluna sem erro (vagas existentes = não candidatadas).
+     */
+    @Column(nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean candidatada;
+    /** Quando marcou a candidatura (para ordenar e mostrar "há 3 dias"). */
+    @Column(nullable = false, columnDefinition = "BIGINT DEFAULT 0")
+    private long candidatadaEm;
 
     /** Só WhatsApp: mensagem completa ou texto lido do print. */
     @Lob
@@ -149,6 +160,16 @@ public class VagaRegistro {
         return "vaga-" + Integer.toHexString(id.hashCode());
     }
 
+    /** Vaga de Java (ou Spring, Quarkus...)? Usado para destacar e ordenar o painel Dev. */
+    public boolean isJava() {
+        return Filtros.citaJava(titulo);
+    }
+
+    /** "estagio", "junior" ou "" — para a etiqueta e o filtro de nível. */
+    public String getNivel() {
+        return isWhatsApp() ? "" : Filtros.nivel(titulo);
+    }
+
     /** Texto usado pela busca instantânea: título, empresa, local e fonte. */
     public String getTextoBusca() {
         return String.join(" ", titulo, empresa, local == null ? "" : local, fonte);
@@ -167,12 +188,20 @@ public class VagaRegistro {
         return url != null && (url.startsWith("https://") || url.startsWith("http://")) ? url : null;
     }
     public long getEncontradaEm() { return encontradaEm; }
+    public long getPublicadaEm() { return publicadaEm; }
     public boolean isNova() { return nova; }
     public boolean isFavorita() { return favorita; }
     public String getTexto() { return texto; }
     public String getImagem() { return imagem; }
 
+    public boolean isCandidatada() { return candidatada; }
+    public long getCandidatadaEm() { return candidatadaEm; }
+
     void setFavorita(boolean favorita) { this.favorita = favorita; }
+    void setCandidatada(boolean candidatada, long quando) {
+        this.candidatada = candidatada;
+        this.candidatadaEm = candidatada ? quando : 0;
+    }
     void setNova(boolean nova) { this.nova = nova; }
     void setVistaNaFonteEm(long quando) { this.vistaNaFonteEm = quando; }
 }

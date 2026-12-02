@@ -21,8 +21,28 @@ function Aviso([string] $texto, [string] $icone = 'Information') {
 }
 
 function SiteRespondendo {
-    try { Invoke-WebRequest "$Endereco/" -UseBasicParsing -TimeoutSec 3 -MaximumRedirection 0 | Out-Null; return $true }
-    catch { return [bool]$_.Exception.Response }   # qualquer resposta HTTP = site ligado
+    # Pergunta a /status, que responde direto (sem redirecionar): no Windows PowerShell 5.1 um
+    # redirecionamento vira erro sem resposta, e o site parecia desligado mesmo estando ligado.
+    # 127.0.0.1 em vez de "localhost" evita ~2 s tentando primeiro o endereço IPv6.
+    # 10 s de paciência: logo depois de ligar, ou no meio de uma busca, a 1ª resposta pode demorar.
+    try { Invoke-WebRequest 'http://127.0.0.1:8080/status' -UseBasicParsing -TimeoutSec 10 | Out-Null; return $true }
+    catch { return [bool]$_.Exception.Response }   # qualquer resposta HTTP (mesmo de erro) = site ligado
+}
+
+# O Sentinela já está rodando (talvez ainda ligando)? Procura o programa pelo nome do arquivo.
+function SentinelaRodando {
+    $processos = Get-CimInstance Win32_Process -Filter "Name='javaw.exe' OR Name='java.exe'" -ErrorAction SilentlyContinue
+    return [bool]($processos | Where-Object { $_.CommandLine -like '*vagas-monitor-web.jar*' })
+}
+
+# Espera o site responder (até $segundos) e abre o navegador. Devolve $false se não respondeu.
+function EsperarEAbrir([int] $segundos) {
+    $limite = (Get-Date).AddSeconds($segundos)
+    while ((Get-Date) -lt $limite) {
+        if (SiteRespondendo) { Start-Process $Endereco; return $true }
+        Start-Sleep -Seconds 2
+    }
+    return $false
 }
 
 function AcharJava {
@@ -37,6 +57,13 @@ function AcharJava {
 
 try {
     if (SiteRespondendo) { Start-Process $Endereco; exit 0 }
+
+    # Já está ligado (ou ligando): não abre uma 2ª cópia, só espera e abre o navegador.
+    if (SentinelaRodando) {
+        if (EsperarEAbrir 120) { exit 0 }
+        Aviso 'O Sentinela está ligado, mas demorando para responder (talvez no meio de uma busca). Tente abrir de novo em 1 minuto.' 'Warning'
+        exit 1
+    }
 
     $java = AcharJava
     if (-not $java) {
@@ -66,12 +93,15 @@ try {
     $env:VAGAS_ENDERECO    = '127.0.0.1'
     $env:VAGAS_PASTA_DADOS = Join-Path $Pasta 'dados'
     $env:LOGGING_FILE_NAME = $Log
-    Start-Process -FilePath $java -ArgumentList @('-Xmx512m', '-jar', "`"$JarLocal`"") -WorkingDirectory $Pasta -WindowStyle Hidden
+    # Sem janela não há "tela": o que o Java escreveria nela vai para saida-java.txt / erro-java.txt
+    # (servem para descobrir o motivo se o Sentinela fechar sozinho). O registro normal fica só no
+    # vagas-monitor.log (logging.pattern.console vazio), para o saida-java.txt não crescer à toa.
+    Start-Process -FilePath $java -ArgumentList @('-Xmx512m', "`"-Dlogging.file.name=$Log`"",
+            '-Dlogging.pattern.console=', '-jar', "`"$JarLocal`"") `
+        -WorkingDirectory $Pasta -WindowStyle Hidden `
+        -RedirectStandardOutput (Join-Path $Pasta 'saida-java.txt') -RedirectStandardError (Join-Path $Pasta 'erro-java.txt')
 
-    for ($i = 0; $i -lt 90; $i++) {
-        if (SiteRespondendo) { Start-Process $Endereco; exit 0 }
-        Start-Sleep -Seconds 1
-    }
+    if (EsperarEAbrir 150) { exit 0 }
     Aviso ("O site não respondeu a tempo. Veja o registro em:`n$Log") 'Error'
     exit 1
 }

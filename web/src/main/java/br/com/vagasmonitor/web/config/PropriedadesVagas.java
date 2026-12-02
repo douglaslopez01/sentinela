@@ -42,7 +42,7 @@ public record PropriedadesVagas(
             }
         }
         if (intervaloHoras < 1) {
-            intervaloHoras = 3;
+            intervaloHoras = 2;
         }
         if (comandoTesseract == null || comandoTesseract.isBlank()) {
             comandoTesseract = "tesseract";

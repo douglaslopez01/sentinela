@@ -12,9 +12,11 @@
     <div class="titulo-pagina">
         <h1 th:text="${aba.titulo}">Corumbá-MS</h1>
         <p th:if="${aba.caminho == 'corumba'}">Vagas em Corumbá e região, incluindo as mineradoras.</p>
-        <p th:if="${aba.caminho == 'dev'}">Estágio e júnior em desenvolvimento, só home office.</p>
+        <p th:if="${aba.caminho == 'dev'}">Estágio e júnior em desenvolvimento: home office, mais qualquer vaga da
+            Luizalabs, Magalu e Gazin.</p>
         <p th:if="${aba.caminho == 'whatsapp'}">Vagas que você trouxe dos grupos, por print ou texto.</p>
         <p th:if="${aba.caminho == 'favoritas'}">As vagas que você marcou com a estrela.</p>
+        <p th:if="${aba.caminho == 'candidaturas'}">Vagas em que você já se candidatou. Elas não aparecem mais na busca.</p>
     </div>
 
     <!-- Aba WhatsApp: enviar print ou texto de vaga -->
@@ -60,10 +62,12 @@
     </div>
 
     <th:block th:unless="${#lists.isEmpty(vagas)}">
-        <div class="numeros">
+        <div class="numeros" th:unless="${aba.caminho == 'candidaturas'}">
             <div class="numero"><b th:text="${#lists.size(vagas)}">0</b><span>vagas</span></div>
             <div class="numero destaque"><b th:text="${totalNovas}">0</b><span>novas desde a última visita</span></div>
-            <div class="numero"><b th:text="${totalRemotas}">0</b><span>home office</span></div>
+            <div class="numero" th:unless="${aba.caminho == 'dev'}"><b th:text="${totalRemotas}">0</b><span>home office</span></div>
+            <!-- No painel Dev todas já são home office: o número que importa é o de Java -->
+            <div class="numero java" th:if="${aba.caminho == 'dev'}"><b th:text="${totalJava}">0</b><span>de Java</span></div>
         </div>
 
         <!-- Busca e filtros: funcionam na hora, sem recarregar (js/vagas.js) -->
@@ -73,14 +77,22 @@
                 <input id="busca" type="search" placeholder="Buscar por cargo, empresa ou cidade…"
                        aria-label="Buscar vagas" autocomplete="off">
             </label>
-            <div class="filtros" role="group" aria-label="Filtrar vagas">
+            <div class="filtros" role="group" aria-label="Filtrar vagas (dá para combinar)">
                 <button type="button" class="filtro" data-filtro="todas" aria-pressed="true">Todas</button>
-                <button type="button" class="filtro" data-filtro="novas" aria-pressed="false"
+                <button type="button" class="filtro" data-filtro="novas" data-grupo="novas" aria-pressed="false"
                         th:if="${totalNovas > 0}">Novas</button>
-                <th:block th:unless="${aba.caminho == 'whatsapp'}">
-                    <button type="button" class="filtro" data-filtro="presencial" aria-pressed="false">Presencial</button>
-                    <button type="button" class="filtro" data-filtro="remoto" aria-pressed="false">Home office</button>
-                    <button type="button" class="filtro" data-filtro="hibrido" aria-pressed="false">Híbrido</button>
+                <th:block th:if="${aba.caminho == 'dev'}">
+                    <button type="button" class="filtro" data-filtro="java" data-grupo="tecnologia" aria-pressed="false"
+                            th:text="'Java (' + ${totalJava} + ')'">Java</button>
+                    <button type="button" class="filtro" data-filtro="junior" data-grupo="nivel" aria-pressed="false"
+                            th:text="'Júnior (' + ${totalJunior} + ')'">Júnior</button>
+                    <button type="button" class="filtro" data-filtro="estagio" data-grupo="nivel" aria-pressed="false"
+                            th:text="'Estágio (' + ${totalEstagio} + ')'">Estágio</button>
+                </th:block>
+                <th:block th:unless="${aba.caminho == 'whatsapp' or aba.caminho == 'dev'}">
+                    <button type="button" class="filtro" data-filtro="presencial" data-grupo="modalidade" aria-pressed="false">Presencial</button>
+                    <button type="button" class="filtro" data-filtro="remoto" data-grupo="modalidade" aria-pressed="false">Home office</button>
+                    <button type="button" class="filtro" data-filtro="hibrido" data-grupo="modalidade" aria-pressed="false">Híbrido</button>
                 </th:block>
             </div>
         </div>
@@ -90,6 +102,7 @@
             <article class="vaga" th:each="v : ${vagas}" th:id="${v.ancora}"
                      th:classappend="${v.nova} ? 'nova'"
                      th:data-modalidade="${v.modalidadeChave}" th:data-nova="${v.nova}"
+                     th:data-java="${v.java}" th:data-nivel="${v.nivel}"
                      th:data-busca="${v.textoBusca}">
                 <div class="vaga-topo">
                     <span class="avatar" th:classappend="'cor-' + ${v.corAvatar}" th:text="${v.iniciais}"
@@ -116,6 +129,9 @@
 
                 <div class="etiquetas">
                     <span class="etiqueta nova" th:if="${v.nova}">Nova</span>
+                    <span class="etiqueta java" th:if="${v.java}">Java</span>
+                    <span class="etiqueta nivel" th:if="${v.nivel == 'junior'}">Júnior</span>
+                    <span class="etiqueta nivel" th:if="${v.nivel == 'estagio'}">Estágio</span>
                     <span class="etiqueta" th:classappend="'m-' + ${v.modalidadeChave}"
                           th:text="${v.modalidadeTexto}">Presencial</span>
                     <span class="etiqueta" th:unless="${#strings.isEmpty(v.local)}">
@@ -136,11 +152,25 @@
                         <svg th:replace="~{fragmentos :: icone('relogio')}"></svg>
                         <span th:text="${v.fonte} + ' · ' + ${@fmt.dataRelativa(v.data)}">Gupy · hoje</span>
                     </span>
-                    <a class="ver-vaga" th:if="${v.urlSegura}" th:href="${v.urlSegura}" target="_blank"
-                       rel="noopener noreferrer" th:attr="aria-label='Ver vaga: ' + ${v.titulo}">
-                        <span>Ver vaga</span>
-                        <svg th:replace="~{fragmentos :: icone('externo')}"></svg>
-                    </a>
+                    <div class="acoes-vaga">
+                        <!-- "Já me candidatei" tira a vaga da busca; na aba Candidaturas o botão desfaz -->
+                        <span class="candidatou" th:if="${v.candidatada}"
+                              th:text="'Candidatura ' + ${@fmt.dataRelativa(v.candidatadaEm)}">Candidatura hoje</span>
+                        <form th:action="@{/candidatura}" method="post" class="form-candidatura">
+                            <input type="hidden" name="id" th:value="${v.id}">
+                            <input type="hidden" name="voltar" th:value="${aba.caminho}">
+                            <button type="submit" class="candidatar" th:classappend="${v.candidatada} ? 'desfazer'"
+                                    th:title="${v.candidatada} ? 'Voltar esta vaga para a busca' : 'Tirar da busca e guardar em Candidaturas'">
+                                <svg th:replace="~{fragmentos :: icone('ok')}"></svg>
+                                <span th:text="${v.candidatada} ? 'Desfazer' : 'Já me candidatei'">Já me candidatei</span>
+                            </button>
+                        </form>
+                        <a class="ver-vaga" th:if="${v.urlSegura}" th:href="${v.urlSegura}" target="_blank"
+                           rel="noopener noreferrer" th:attr="aria-label='Ver vaga: ' + ${v.titulo}">
+                            <span>Ver vaga</span>
+                            <svg th:replace="~{fragmentos :: icone('externo')}"></svg>
+                        </a>
+                    </div>
                 </div>
             </article>
         </div>

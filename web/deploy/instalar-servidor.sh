@@ -72,7 +72,7 @@ if [ ! -f "$ARQUIVO_ENV" ]; then
 # Configurações do Sentinela. Depois de editar: sudo systemctl restart vagas-monitor
 VAGAS_USUARIO=$USUARIO
 VAGAS_SENHA=$SENHA
-VAGAS_INTERVALO_HORAS=3
+VAGAS_INTERVALO_HORAS=2
 VAGAS_PASTA_DADOS=$PASTA_DADOS
 
 # Avisos no Telegram (opcional; veja o GUIA-ORACLE.md):

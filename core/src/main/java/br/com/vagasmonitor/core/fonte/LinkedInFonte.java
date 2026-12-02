@@ -63,7 +63,16 @@ public class LinkedInFonte implements FonteDeVagas {
         List<Vaga> vagas = new ArrayList<>();
         int inicio = 0;
         for (int pagina = 0; pagina < maxPaginas; pagina++) {
-            List<Vaga> daPagina = converter(http.get(montarUrl(inicio)));
+            String html;
+            try {
+                html = http.get(montarUrl(inicio));
+            } catch (IOException e) {
+                if (pagina == 0) {
+                    throw e;
+                }
+                break; // a 1ª página veio: fica com o que já encontrou em vez de perder tudo
+            }
+            List<Vaga> daPagina = converter(html);
             if (daPagina.isEmpty()) {
                 break;
             }

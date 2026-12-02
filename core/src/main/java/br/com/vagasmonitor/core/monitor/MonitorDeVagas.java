@@ -23,7 +23,8 @@ import br.com.vagasmonitor.core.modelo.Vaga;
 public class MonitorDeVagas {
 
     private static final int BUSCAS_SIMULTANEAS = 4;
-    private static final long TEMPO_MAXIMO_POR_FONTE_SEGUNDOS = 120;
+    /** Generoso de propósito: as buscas no LinkedIn esperam a vez (7 s entre elas) e podem pausar após um 429. */
+    private static final long TEMPO_MAXIMO_POR_FONTE_SEGUNDOS = 600;
 
     private final List<FonteMonitorada> fontes;
 

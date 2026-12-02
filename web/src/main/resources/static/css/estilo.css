@@ -27,6 +27,7 @@
     --estrela: #e3a63e;
     --selo-fundo: #ffe4dd;
     --selo-texto: #a8473a;
+    --java-suave: #fdecdc;   --java-texto: #a5531c;   /* laranja suave, cor da "xícara" do Java */
 
     --raio: 16px;
     --raio-p: 10px;
@@ -58,6 +59,7 @@
         --estrela: #ecc26f;
         --selo-fundo: #4a2e30;
         --selo-texto: #f3b9b0;
+        --java-suave: #3b2a1e;   --java-texto: #f2bf96;
     }
 }
 
@@ -187,6 +189,9 @@ button:disabled { cursor: default; opacity: .75; }
 .etiqueta { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 600;
             padding: 3px 9px; border-radius: 999px; background: var(--cinza-suave); color: var(--texto-2); }
 .etiqueta.nova { background: var(--verde-suave); color: var(--verde-texto); }
+.etiqueta.java { background: var(--java-suave); color: var(--java-texto); }
+.etiqueta.nivel { background: var(--marca-suave); color: var(--marca); }
+.numero.java b { color: var(--java-texto); }
 .etiqueta.m-remoto { background: var(--verde-suave); color: var(--verde-texto); }
 .etiqueta.m-presencial { background: var(--azul-suave); color: var(--azul-texto); }
 .etiqueta.m-hibrido { background: var(--ambar-suave); color: var(--ambar-texto); }
@@ -196,6 +201,15 @@ button:disabled { cursor: default; opacity: .75; }
 .ver-vaga { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none;
             color: var(--marca); padding: 5px 10px; border-radius: 8px; }
 .ver-vaga:hover { background: var(--marca-suave); }
+.acoes-vaga { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.form-candidatura { margin: 0; }
+.candidatar { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--borda); background: var(--superficie);
+              color: var(--texto-2); border-radius: 999px; padding: 4px 10px; font-size: .8rem; font-weight: 600; }
+.candidatar .icone { width: 14px; height: 14px; }
+.candidatar:hover { background: var(--verde-suave); color: var(--verde-texto); border-color: transparent; }
+.candidatar.desfazer:hover { background: var(--cinza-suave); color: var(--texto); }
+.candidatou { color: var(--verde-texto); background: var(--verde-suave); border-radius: 999px; padding: 3px 9px;
+              font-size: .78rem; font-weight: 600; }
 .etiqueta .icone, .vaga-rodape .icone, .ver-vaga .icone { width: 14px; height: 14px; }
 .vaga-rodape > span { min-width: 0; }
 .mensagem summary { cursor: pointer; color: var(--marca); font-weight: 600; font-size: .88rem; }

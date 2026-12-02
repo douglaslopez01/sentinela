@@ -23,16 +23,27 @@ public class GupyPortalFonte implements FonteDeVagas {
     static final String PLATAFORMA = "Gupy";
     private static final String URL_BUSCA = "https://portal.gupy.io/job-search/term=";
 
+    /** Vagas por página no portal da Gupy. */
+    private static final int POR_PAGINA = 12;
+
     private final ClienteHttp http;
     private final String termo;
     private final boolean somenteRemoto;
     private final Categoria categoria;
+    private final int maxPaginas;
 
     public GupyPortalFonte(ClienteHttp http, String termo, boolean somenteRemoto, Categoria categoria) {
+        this(http, termo, somenteRemoto, categoria, 1);
+    }
+
+    /** @param maxPaginas quantas páginas de resultado ler (12 vagas cada) */
+    public GupyPortalFonte(ClienteHttp http, String termo, boolean somenteRemoto, Categoria categoria,
+                           int maxPaginas) {
         this.http = http;
         this.termo = termo;
         this.somenteRemoto = somenteRemoto;
         this.categoria = categoria;
+        this.maxPaginas = Math.max(1, maxPaginas);
     }
 
     @Override
@@ -42,9 +53,17 @@ public class GupyPortalFonte implements FonteDeVagas {
 
     @Override
     public List<Vaga> buscar() throws IOException {
-        String url = URL_BUSCA + Textos.codificarUrl(termo)
+        String base = URL_BUSCA + Textos.codificarUrl(termo)
                 + (somenteRemoto ? "&workplaceTypes%5B%5D=remote" : "");
-        return converter(http.get(url));
+        List<Vaga> vagas = new ArrayList<>();
+        for (int pagina = 1; pagina <= maxPaginas; pagina++) {
+            List<Vaga> daPagina = converter(http.get(pagina == 1 ? base : base + "&page=" + pagina));
+            vagas.addAll(daPagina);
+            if (daPagina.size() < POR_PAGINA) {
+                break; // última página
+            }
+        }
+        return vagas;
     }
 
     /** Separado de {@link #buscar()} para poder ser testado com HTML salvo. */
