@@ -46,7 +46,7 @@ com foco em Java. Ele está em uso: roda no meu PC a cada 2 horas.
 | Busca nas fontes | OkHttp (HTTP), Gson (JSON), jsoup (HTML), consumo de **APIs REST** (GitHub, Sólides, Remotive) |
 | App mobile | Android nativo em Java: Room, WorkManager, ML Kit (OCR) |
 | Build | **Maven** multimódulo (núcleo + site) com Maven Wrapper; Gradle só no app Android |
-| Testes | **JUnit** (JUnit 4 no núcleo, JUnit Jupiter no site) + MockMvc: **39 testes automatizados** |
+| Testes | **JUnit** (JUnit 4 no núcleo, JUnit Jupiter no site) + MockMvc: **40 testes automatizados** |
 | Front-end | HTML, CSS e JavaScript puro (sem framework), responsivo |
 
 ## Arquitetura
@@ -89,7 +89,7 @@ Agendador (a cada 2 h) ──► MonitorDeVagas ──► [Gupy, LinkedIn, GitHu
 Precisa de **Java 21**. O Maven não precisa ser instalado: o `mvnw` baixa sozinho.
 
 ```bash
-./mvnw test        # roda os 39 testes
+./mvnw test        # roda os 40 testes
 ./mvnw package     # gera web/target/vagas-monitor-web.jar
 
 # o site exige login: escolha um usuário e uma senha (mínimo 10 caracteres)
